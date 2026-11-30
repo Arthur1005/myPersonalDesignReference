@@ -23,9 +23,6 @@ const LS_NAME = 'designOrbit.commentName';
 const LS_LAST = 'designOrbit.commentAt';
 const LS_SENT = 'designOrbit.commentsSent';   // this visitor's comments still waiting for approval
 
-/* quick replies: one tap starts a comment (people can still change it) */
-const CHIPS = ['Love the colours', 'Great type', 'Clever layout', 'So clean', 'Saving this', 'Where is this from?'];
-
 const sentList = () => { try { return JSON.parse(ls.get(LS_SENT) || '[]'); } catch { return []; } };
 const keepSent = (list) => ls.set(LS_SENT, JSON.stringify(list.filter((c) => Date.now() - Date.parse(c.at) < 14 * 864e5).slice(-30)));
 
@@ -79,7 +76,6 @@ async function load() {
   form.hidden = owner;
   note.hidden = true;
   listEl.innerHTML = '';
-  setChips();
   let rows = [];
   try {
     rows = await api(`comments?entry=eq.${encodeURIComponent(keyOf(e))}&approved=is.true&select=id,name,body,created_at&order=created_at.asc`) || [];
@@ -109,24 +105,6 @@ function sync() {
   else if (!$('v-avatar').querySelector('svg')) $('v-avatar').innerHTML = AVATAR;
 }
 const AVATAR = $('v-avatar')?.innerHTML || '';
-function setChips() {
-  const e = current();
-  // a keyword of this panel makes one chip feel specific to it
-  const kw = (e?.keywords || e?.tags || [])[0];
-  const chips = [...CHIPS];
-  if (kw) chips.splice(2, 0, `Nice ${String(kw).toLowerCase()}`);
-  $('v-chips').innerHTML = chips.slice(0, 6).map((t) => `<button type="button" class="v-chip">${esc(t)}</button>`).join('');
-}
-$('v-chips')?.addEventListener('click', (ev) => {
-  const b = ev.target.closest('.v-chip');
-  if (!b) return;
-  const t = b.textContent;
-  textEl.value = textEl.value.trim() ? `${textEl.value.trim()} ${t}` : t;
-  form.classList.add('open');
-  textEl.focus();
-  textEl.setSelectionRange(textEl.value.length, textEl.value.length);
-  grow(); sync();
-});
 textEl?.addEventListener('focus', () => { form.classList.add('open'); sync(); });
 textEl?.addEventListener('input', () => { grow(); sync(); note.hidden = true; });
 nameEl?.addEventListener('input', sync);
