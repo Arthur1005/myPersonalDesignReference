@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><pre id="o">running</pre><script>
+const T=[
+['yt-thumb','https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg','blob'],
+['yt-frame1','https://i.ytimg.com/vi/dQw4w9WgXcQ/1.jpg','blob'],
+['yt-oembed','https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=dQw4w9WgXcQ','json'],
+['vimeo-oembed','https://vimeo.com/api/oembed.json?url=https://vimeo.com/76979871','json'],
+['tiktok-oembed','https://www.tiktok.com/oembed?url=https://www.tiktok.com/@scout2015/video/6718335390845095173','json'],
+['noembed-ig','https://noembed.com/embed?url=https://www.instagram.com/p/C0nZ5sTr3Z1/','json'],
+['noembed-yt','https://noembed.com/embed?url=https://www.youtube.com/watch?v=dQw4w9WgXcQ','json'],
+];
+(async()=>{let out=[];for(const [n,u,k] of T){try{const r=await fetch(u,{mode:'cors'});let x=k=='json'?JSON.stringify(await r.json()).slice(0,160):(await r.blob()).size;out.push(n+' OK '+r.status+' '+x)}catch(e){out.push(n+' FAIL '+e.message)}document.getElementById('o').textContent=out.join('\n')}
+// image texture-style check
+const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=4;c.height=4;const g=c.getContext('2d');g.drawImage(im,0,0,4,4);g.getImageData(0,0,1,1);out.push('yt-img-canvas OK')}catch(e){out.push('yt-img-canvas TAINT')}document.getElementById('o').textContent=out.join('\n')};im.onerror=()=>{out.push('yt-img-canvas ERR');document.getElementById('o').textContent=out.join('\n')};im.src='https://i.ytimg.com/vi/dQw4w9WgXcQ/2.jpg';
+})();
+</script>
