@@ -3,7 +3,8 @@
  *  The panel appears on the globe straight away and is saved to the repo
  *  with everything else when you press "Save to GitHub".
  * ------------------------------------------------------------------ */
-import { editMode, createEntry, replaceMedia, addMedia, removeMedia, makeCover, whenReady } from './store.js';
+import { editMode, createEntry, replaceMedia, addMedia, removeMedia, makeCover, reorderMedia, setMediaImage, whenReady } from './store.js';
+import { prepareLink, parseLink, PROVIDERS } from './embeds.js';
 import { R2_ON } from './r2.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +23,7 @@ const errName = $('add-err-name');
 const submit = $('add-submit');
 
 let file = null;
+let mainLink = null;      // a link (YouTube…) chosen as the main item instead of a file: the prepareLink() result
 let original = null;      // the full-size video, kept for sharp stills after shrinking
 let needsShrink = false;
 let previewUrl = null;
@@ -205,24 +207,30 @@ const moreBox = $('add-more');
 const moreList = $('add-more-list');
 function renderExtras() {
   const many = mode !== 'replace';
-  moreBox.hidden = !many || !file;
+  moreBox.hidden = !many || (!file && !mainLink);
   moreList.innerHTML = '';
   extras.forEach((x, k) => {
     const li = document.createElement('li');
-    const media = isVideo(x.file) ? document.createElement('video') : document.createElement('img');
+    const media = x.file && isVideo(x.file) ? document.createElement('video') : document.createElement('img');
     if (media.tagName === 'VIDEO') { media.muted = true; media.preload = 'metadata'; media.playsInline = true; }
     media.src = x.url;
     media.alt = '';
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'add-more-del';
-    del.setAttribute('aria-label', `Remove ${x.file.name || 'this one'}`);
+    del.setAttribute('aria-label', `Remove ${x.file?.name || 'this one'}`);
     del.textContent = '×';
     del.addEventListener('click', () => { URL.revokeObjectURL(x.url); extras.splice(k, 1); renderExtras(); });
     li.append(media, del);
+    if (x.link) {
+      const tag = document.createElement('span');
+      tag.className = 'add-more-kind';
+      tag.textContent = PROVIDERS[x.link.embed.type] || 'Link';
+      li.append(tag);
+    }
     moreList.append(li);
   });
-  const total = (file ? 1 : 0) + extras.length;
+  const total = (file || mainLink ? 1 : 0) + extras.length;
   $('add-more-note').textContent = total > 1
     ? `${total} in this panel. The big one shows on the globe; the rest are in the card.`
     : 'Add more images or videos to this panel, or leave it as one.';
@@ -250,6 +258,8 @@ function setFile(f) {
   const why = problemWith(f);
   if (why) { showErr(errFile, why); return; }
   file = f;
+  mainLink = null;
+  $('add-linkrow').classList.remove('done');
   original = null;
   window.dispatchEvent(new CustomEvent('orbit:picked', { detail: { file: f, video } }));
   needsShrink = video && !R2_ON && f.size > MAX_VIDEO_MB * 1e6;   // with a video bucket, videos go up at full size
@@ -299,9 +309,63 @@ function setFile(f) {
 
 function showErr(el, msg) { el.textContent = msg; el.hidden = false; }
 
+/* ---------- links: YouTube, Vimeo, TikTok, Instagram ---------- */
+function setLinkMain(p) {
+  mainLink = p;
+  file = null;
+  original = null;
+  needsShrink = false;
+  shrinkBox.hidden = true;
+  submit.disabled = false;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(p.poster);
+  vpreview.hidden = true; vpreview.removeAttribute('src');
+  preview.src = previewUrl; preview.hidden = false;
+  drop.classList.add('has-image');
+  $('add-drop-text').innerHTML = `<b>${PROVIDERS[p.embed.type]} link</b><small>Plays in the card · choose a file here to use that instead</small>`;
+  renderExtras();
+}
+let linkBusy = false;
+async function addLink(raw) {
+  raw = String(raw || '').trim();
+  if (!raw || linkBusy) return;
+  if (!parseLink(raw)) { showErr(errFile, 'That link isn’t one Design Orbit can play. Try a YouTube, Vimeo, TikTok or Instagram link.'); return; }
+  linkBusy = true;
+  const go = $('add-link-go');
+  go.disabled = true; go.textContent = 'Fetching…';
+  errFile.hidden = true;
+  try {
+    const p = await prepareLink(raw);
+    if (mode === 'replace' || (!file && !mainLink)) setLinkMain(p);
+    else { extras.push({ link: p, url: URL.createObjectURL(p.poster) }); renderExtras(); }
+    $('add-link').value = '';
+    if (mode === 'new') {
+      if (!nameInput.value.trim() && p.info.title) nameInput.value = p.info.title.slice(0, 80);
+      if (!$('add-author').value.trim() && p.info.author) $('add-author').value = p.info.author;
+      if (!$('add-author-url').value.trim() && p.info.authorUrl) $('add-author-url').value = p.info.authorUrl;
+    }
+    if (!p.real) showErr(errFile, `${PROVIDERS[p.embed.type]} doesn’t share a picture of it, so the globe will show a plain tile. After adding, open the panel and use Edit → Change cover picture to give it a screenshot.`);
+  } catch (err) {
+    showErr(errFile, err.message);
+  } finally {
+    linkBusy = false;
+    go.disabled = false; go.textContent = 'Add link';
+  }
+}
+$('add-link-go').addEventListener('click', () => addLink($('add-link').value));
+$('add-link').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addLink($('add-link').value); } });
+// pasting a link into the box adds it straight away
+$('add-link').addEventListener('paste', (e) => {
+  const t = e.clipboardData?.getData('text/plain');
+  if (t && parseLink(t)) { e.preventDefault(); addLink(t); }
+});
+
 function reset() {
   $('add-usage').hidden = true;
   file = null;
+  mainLink = null;
+  $('add-link').value = '';
+  $('add-linkrow').classList.remove('done');
   original = null;
   needsShrink = false;
   shrinking?.cancel();
@@ -359,7 +423,12 @@ const BLOCKED = 'This browser didn’t allow reading the clipboard. Press ⌘V /
 async function pasteIn() {
   try {
     const got = await clipboardFiles();
-    if (!got.length) { showErr(errFile, NOTHING); return; }
+    if (!got.length) {
+      const text = await navigator.clipboard.readText().catch(() => '');
+      if (parseLink(text)) { addLink(text); return; }
+      showErr(errFile, NOTHING);
+      return;
+    }
     errFile.hidden = true;
     if (mode === 'replace') setFile(got[0]);
     else if (!file) setFiles(got);
@@ -411,7 +480,11 @@ const coverBtn = $('p-cover');
 const removeBtn = $('p-remove');
 window.addEventListener('orbit:media', (ev) => {
   const { index } = ev.detail;
-  coverBtn.hidden = removeBtn.hidden = index < 1;    // the cover can be replaced, not removed
+  coverBtn.hidden = index < 1;
+  removeBtn.hidden = ev.detail.count < 2;             // a panel keeps at least one
+  const st = window.orbit.state;
+  const m = window.orbit.mediaOf(st.entries[st.current])[index];
+  $('p-still').hidden = !m?.embed;
   removeBtn.textContent = 'Remove from panel';
   removeBtn.classList.remove('confirm');
   $('p-replace').textContent = ev.detail.count > 1 ? 'Replace this one' : 'Replace image or video';
@@ -436,6 +509,30 @@ $('p-paste').addEventListener('click', async () => {
     say('Couldn’t add it');
   }
 });
+window.addEventListener('orbit:reorder', (ev) => {
+  const st = window.orbit.state;
+  const e = st.entries[st.current];
+  if (!e || !editMode) return;
+  reorderMedia(e, ev.detail.from, ev.detail.to);
+  window.orbit.showMedia(ev.detail.to);
+});
+// a link's still (what lists and the globe show): e.g. a screenshot for an Instagram post
+{
+  const pick = document.createElement('input');
+  pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true;
+  document.body.append(pick);
+  $('p-still').addEventListener('click', () => pick.click());
+  pick.addEventListener('change', async () => {
+    const f = pick.files[0];
+    pick.value = '';
+    const st = window.orbit.state;
+    const e = st.entries[st.current];
+    if (!f || !e) return;
+    const at = st.media || 0;
+    await setMediaImage(e, at, f);
+    window.orbit.showMedia(at);
+  });
+}
 coverBtn.addEventListener('click', () => {
   const st = window.orbit.state;
   const e = st.entries[st.current];
@@ -447,7 +544,7 @@ coverBtn.addEventListener('click', () => {
 removeBtn.addEventListener('click', () => {
   const st = window.orbit.state;
   const e = st.entries[st.current];
-  if (!e || st.media < 1) return;
+  if (!e || window.orbit.mediaOf(e).length < 2) return;
   if (!removeBtn.classList.contains('confirm')) {
     removeBtn.classList.add('confirm');
     removeBtn.textContent = 'Tap again to remove';
@@ -475,7 +572,12 @@ drop.addEventListener('drop', (e) => { e.preventDefault(); setFiles(e.dataTransf
 // paste an image straight from the clipboard
 dialog.addEventListener('paste', (e) => {
   const got = [...(e.clipboardData?.items || [])].filter((i) => i.type.startsWith('image/') || i.type.startsWith('video/')).map((i) => i.getAsFile());
-  if (!got.length) return;
+  if (!got.length) {
+    // a link pasted anywhere in the dialog (except a text box) is added as media
+    const t = e.clipboardData?.getData('text/plain');
+    if (t && parseLink(t) && !e.target.closest('input, textarea')) { e.preventDefault(); addLink(t); }
+    return;
+  }
   e.preventDefault();
   if (!file && mode !== 'replace') setFiles(got);
   else if (mode === 'replace') setFile(got[0]);
@@ -486,7 +588,7 @@ nameInput.addEventListener('input', () => { errName.hidden = true; nameInput.rem
 dialog.addEventListener('submit', async (e) => {
   e.preventDefault();
   let ok = true;
-  if (!file) { showErr(errFile, 'Choose an image or video first.'); ok = false; }
+  if (!file && !mainLink) { showErr(errFile, 'Choose an image or video, or add a link, first.'); ok = false; }
   if (!replacing && $('add-author-url').value.trim() && !authorUrl()) {
     showErr(errName, 'The author link doesn’t look like a web address.');
     ok = false;
@@ -507,12 +609,13 @@ dialog.addEventListener('submit', async (e) => {
     return { file: stills.poster, video: f, frames: stills.frames };
   };
   try {
-    if (isVideo(file)) submit.textContent = 'Picking frames from the video…';
-    const media = await prep(file, original || file);
+    const fromLink = (p) => ({ file: p.poster, frames: p.frames, embed: p.embed });
+    if (file && isVideo(file)) submit.textContent = 'Picking frames from the video…';
+    const media = mainLink ? fromLink(mainLink) : await prep(file, original || file);
     const more = [];
     for (let k = 0; k < extras.length; k++) {
       submit.textContent = `Preparing ${k + 2} of ${extras.length + 1}…`;
-      more.push(await prep(extras[k].file));
+      more.push(extras[k].link ? fromLink(extras[k].link) : await prep(extras[k].file));
     }
     let index;
     let show = 0;

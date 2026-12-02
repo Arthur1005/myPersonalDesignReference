@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { embedSrc, embedAspect, PROVIDERS } from './embeds.js';
 
 /* ------------------------------------------------------------------ *
  *  Config
@@ -737,7 +738,83 @@ function mediaOf(e) {
   if (!e) return [];
   const cover = { image: e.image };
   if (e.video) Object.assign(cover, { video: e.video, videoBytes: e.videoBytes, frames: e.frames });
+  if (e.embed) Object.assign(cover, { embed: e.embed, frames: e.frames });
   return [cover, ...(Array.isArray(e.media) ? e.media : [])];
+}
+
+/* ---------- owner: a strip of every image / video / link, drag to reorder ---------- */
+function renderStrip(list, at) {
+  const strip = el('m-strip');
+  strip.innerHTML = list.map((m, k) => {
+    const kind = m.embed ? (PROVIDERS[m.embed.type] || 'Link') : m.video ? 'Video' : '';
+    return `<button type="button" class="m-tile${k === at ? ' on' : ''}" data-k="${k}" draggable="false"
+      aria-label="${k === 0 ? 'Cover (on the globe)' : `Item ${k + 1}`}${kind ? `, ${kind}` : ''}. Drag to reorder.">
+      <img src="${resolveImage(m.image)}" alt="" draggable="false" />
+      ${kind ? `<span class="m-kind">${kind === 'Video' ? '▶' : kind[0]}</span>` : ''}
+      ${k === 0 ? '<span class="m-globe">Globe</span>' : ''}
+    </button>`;
+  }).join('') + '<button type="button" class="m-tile m-plus" id="m-plus" aria-label="Add images, videos or links">+</button>';
+}
+// tap a tile to show it; drag one (or hold, on touch) to move it
+{
+  const strip = el('m-strip');
+  let drag = null;
+  const tileAt = (x, y) => document.elementFromPoint(x, y)?.closest('.m-tile:not(.m-plus)');
+  strip.addEventListener('pointerdown', (ev) => {
+    const t = ev.target.closest('.m-tile:not(.m-plus)');
+    if (!t || ev.button > 0) return;
+    drag = { t, from: Number(t.dataset.k), x: ev.clientX, y: ev.clientY, live: false, id: ev.pointerId,
+      hold: ev.pointerType === 'mouse' ? 0 : setTimeout(() => start(), 280) };
+  });
+  function start() {
+    if (!drag || drag.live) return;
+    drag.live = true;
+    drag.t.classList.add('lifted');
+    strip.classList.add('dragging');
+    try { strip.setPointerCapture(drag.id); } catch { /* fine */ }
+    navigator.vibrate?.(10);
+  }
+  strip.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.live) {
+      if (ev.pointerType === 'mouse' && Math.hypot(dx, dy) > 5) start();
+      else if (ev.pointerType !== 'mouse' && Math.hypot(dx, dy) > 8) { clearTimeout(drag.hold); drag = null; }   // a scroll, not a hold
+      return;
+    }
+    ev.preventDefault();
+    drag.t.style.transform = `translate(${dx}px, ${dy * 0.2}px) scale(1.08)`;
+    const over = tileAt(ev.clientX, ev.clientY);
+    strip.querySelectorAll('.m-tile.target').forEach((x) => x.classList.remove('target'));
+    if (over && over !== drag.t) over.classList.add('target');
+  });
+  const end = (ev) => {
+    if (!drag) return;
+    clearTimeout(drag.hold);
+    const { t, from, live } = drag;
+    drag = null;
+    // find the drop target while the lifted tile still lets the pointer through
+    const over = live && ev.type === 'pointerup' ? tileAt(ev.clientX, ev.clientY) : null;
+    strip.classList.remove('dragging');
+    t.classList.remove('lifted');
+    t.style.transform = '';
+    strip.querySelectorAll('.m-tile.target').forEach((x) => x.classList.remove('target'));
+    if (!live) return;
+    strip.dataset.dragged = String(Date.now());
+    if (!over || over === t) return;
+    const to = Number(over.dataset.k);
+    if (to !== from) window.dispatchEvent(new CustomEvent('orbit:reorder', { detail: { from, to } }));
+  };
+  strip.addEventListener('pointerup', end);
+  strip.addEventListener('pointercancel', end);
+  strip.addEventListener('click', (ev) => {
+    if (Date.now() - Number(strip.dataset.dragged || 0) < 300) return;   // the end of a drag isn't a tap
+    const t = ev.target.closest('.m-tile');
+    if (!t) return;
+    if (t.classList.contains('m-plus')) { el('p-add-media').click(); return; }
+    showMedia(Number(t.dataset.k));
+  });
+  strip.addEventListener('contextmenu', (ev) => ev.preventDefault());
 }
 
 function showMedia(i) {
@@ -750,7 +827,20 @@ function showMedia(i) {
   const m = list[i];
   // a video plays in the card; its still frame is what lists and the globe show
   const vid = el('p-video');
-  el('p-image').hidden = !!m.video;
+  // a link (YouTube, Vimeo, TikTok, Instagram) plays in that site's own player
+  const frame = el('p-embed');
+  const fig = frame.parentElement;
+  fig.classList.toggle('is-embed', !!m.embed);
+  if (m.embed) {
+    const src = embedSrc(m.embed);
+    if (frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
+    frame.title = `${PROVIDERS[m.embed.type] || 'Video'} player`;
+    fig.style.setProperty('--ar', String(embedAspect(m.embed)));
+    frame.hidden = false;
+  } else if (frame.dataset.src) {
+    frame.src = 'about:blank'; delete frame.dataset.src; frame.hidden = true;   // stops it playing
+  }
+  el('p-image').hidden = !!m.video || !!m.embed;
   vid.hidden = !m.video;
   el('vid-ui').hidden = !m.video;
   if (m.video) {
@@ -780,6 +870,7 @@ function showMedia(i) {
   }
   [...dots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
   el('panel').classList.toggle('multi', n > 1);
+  renderStrip(list, i);
   window.dispatchEvent(new CustomEvent('orbit:media', { detail: { index: i, count: n } }));
 }
 el('m-prev').addEventListener('click', () => showMedia(state.media - 1));
@@ -835,6 +926,7 @@ function closePanel() {
   panel.classList.remove('open');
   panel.setAttribute('aria-hidden', 'true');
   el('p-video').pause();
+  { const f = el('p-embed'); if (f.dataset.src) { f.src = 'about:blank'; delete f.dataset.src; f.hidden = true; } }   // stop a playing link
   document.body.classList.remove('panel-open');
   state.current = -1;
   state.panelMeshes.forEach((m) => { m.userData.focus = false; });
