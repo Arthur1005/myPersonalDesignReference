@@ -409,6 +409,46 @@
         "insight",
         "graphic design"
       ]
+    },
+    {
+      "id": "2026-12-04|Spotify Year Wrap",
+      "date": "2026-12-04",
+      "title": "Spotify Year Wrap",
+      "image": "entries/2026-12-04-14d88c3c36c8b8214cb9aaf8a895517a0b8fae83-vkxyo.webp",
+      "video": "https://pub-d17162a0f9b842afb541853412f07e91.r2.dev/videos/2026-12-04-14d88c3c36c8b8214cb9aaf8a895517a0b8fae83-tevdc.mp4",
+      "videoBytes": 10301366,
+      "frames": [
+        "entries/frames/2026-12-04-14d88c3c36c8b8214cb9aaf8a895517a0b8fae83-zh23q.webp",
+        "entries/frames/2026-12-04-14d88c3c36c8b8214cb9aaf8a895517a0b8fae83-aw9a5.webp",
+        "entries/frames/2026-12-04-14d88c3c36c8b8214cb9aaf8a895517a0b8fae83-893hm.webp",
+        "entries/frames/2026-12-04-14d88c3c36c8b8214cb9aaf8a895517a0b8fae83-sn9to.webp"
+      ],
+      "media": [
+        {
+          "image": "entries/2026-12-04-img-3763-4rfu3.webp"
+        },
+        {
+          "image": "entries/2026-12-04-img-3765-i0dzm.webp"
+        },
+        {
+          "image": "entries/2026-12-04-img-3770-malt9.webp"
+        }
+      ],
+      "author": "Spotify",
+      "authorUrl": "https://www.spotify.com/hk-zh/wrapped/",
+      "note": "The entire flow is interactive. Vertical sliding frames convey the whole wrap into a story. Blend in with AR and other screen element for user to interact.",
+      "keywords": [
+        "spotify",
+        "interaction design",
+        "interactive",
+        "wrap"
+      ],
+      "comments": [
+        {
+          "at": "2026-12-04T01:48:21.127Z",
+          "text": "Blending colour and token interaction."
+        }
+      ]
     }
   ]
 }
