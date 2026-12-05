@@ -449,6 +449,45 @@
           "text": "Blending colour and token interaction."
         }
       ]
+    },
+    {
+      "id": "2026-12-05|Matty Benedetto | Unnecessary Inventions",
+      "date": "2026-12-05",
+      "title": "Matty Benedetto | Unnecessary Inventions",
+      "image": "entries/2026-12-05-pasted-2026-12-05-1-gxg19.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-05-youtube-6qj52bukbpu-x8smj.webp",
+          "embed": {
+            "type": "youtube",
+            "id": "6Qj52BUkbpU",
+            "url": "https://www.youtube.com/watch?v=6Qj52BUkbpU",
+            "ar": 1.7778
+          },
+          "frames": [
+            "entries/frames/2026-12-05-youtube-6qj52bukbpu-iv1y3.webp",
+            "entries/frames/2026-12-05-youtube-6qj52bukbpu-f1-e0keg.webp",
+            "entries/frames/2026-12-05-youtube-6qj52bukbpu-f2-6kyf3.webp",
+            "entries/frames/2026-12-05-youtube-6qj52bukbpu-f3-a8vvf.webp"
+          ]
+        },
+        {
+          "image": "entries/2026-12-05-pasted-2026-12-05-1-yizys.webp"
+        },
+        {
+          "image": "entries/2026-12-05-pasted-2026-12-05-1-rsoae.webp"
+        },
+        {
+          "image": "entries/2026-12-05-pasted-2026-12-05-1-itdnp.webp"
+        }
+      ],
+      "author": "Unnecessary Inventions",
+      "authorUrl": "https://unnecessaryinventions.com/",
+      "keywords": [
+        "inspiration",
+        "chindōgu (珍道具)",
+        "innovation"
+      ]
     }
   ]
 }
