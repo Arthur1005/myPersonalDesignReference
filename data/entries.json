@@ -529,6 +529,40 @@
         "branding",
         "cis"
       ]
+    },
+    {
+      "id": "2026-12-07|田中達也 | Tatsuya Tanaka",
+      "date": "2026-12-07",
+      "title": "田中達也 | Tatsuya Tanaka",
+      "image": "entries/2026-12-07-pasted-2026-12-07-1-8e7uz.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-07-pasted-2026-12-07-1-ts5rl.webp"
+        },
+        {
+          "image": "entries/2026-12-07-pasted-2026-12-07-1-ww22t.webp"
+        },
+        {
+          "image": "entries/2026-12-07-pasted-2026-12-07-1-akug8.webp"
+        },
+        {
+          "image": "entries/2026-12-07-pasted-2026-12-07-1-eq4vz.webp"
+        }
+      ],
+      "author": "Tatsuya Tanaka",
+      "authorUrl": "https://miniature-calendar.com/",
+      "note": "DAILY CONSISTENTLY POSTING Miniature with creativity and perspectives",
+      "links": [
+        {
+          "type": "website",
+          "url": "https://www.instagram.com/tanaka_tatsuya/"
+        }
+      ],
+      "keywords": [
+        "miniature",
+        "creativity",
+        "perspective"
+      ]
     }
   ]
 }
