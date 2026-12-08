@@ -372,20 +372,31 @@ function buildNet(entryCount) {
   const { cells, dLat } = layout;
   state.faces = cells;
 
-  // Fill order: a patch spreading outward from a point just above the equator.
+  // Fill order: spread evenly over the whole globe. Starting just above the equator, each next
+  // panel goes to the free cell farthest from every one already placed, so at any count the posts
+  // are evenly spaced, and a new post never moves the ones before it. Cells far toward the poles
+  // (smaller, more squashed) are picked a little less eagerly.
   const start = sph(8 * DEG, 0, 1);
-  const ref = new THREE.Vector3(0, 1, 0);
-  const u = new THREE.Vector3().crossVectors(ref, start).normalize();
-  const v = new THREE.Vector3().crossVectors(start, u);
-  state.faceOrder = cells
-    .map((c, id) => {
-      const dir = c.centroid.clone().normalize();
-      const ang = Math.acos(THREE.MathUtils.clamp(dir.dot(start), -1, 1));
-      const az = Math.atan2(dir.dot(v), dir.dot(u));
-      return { id, key: Math.round(ang * 30) * 10 + (az + Math.PI) };
-    })
-    .sort((x, y) => x.key - y.key)
-    .map((o) => o.id);
+  const dirs = cells.map((c) => c.centroid.clone().normalize());
+  const weight = cells.map((c) => 0.7 + 0.3 * Math.cos((c.lat0 + c.lat1) / 2));
+  const nearest = dirs.map(() => Infinity);          // distance to the closest placed panel
+  const used = new Uint8Array(cells.length);
+  const order = [];
+  let pick = dirs.reduce((best, d, i) => (d.dot(start) > dirs[best].dot(start) ? i : best), 0);
+  while (order.length < cells.length) {
+    order.push(pick);
+    used[pick] = 1;
+    let best = -1, bestScore = -1;
+    for (let i = 0; i < cells.length; i++) {
+      if (used[i]) continue;
+      nearest[i] = Math.min(nearest[i], dirs[i].distanceTo(dirs[pick]));
+      const score = nearest[i] * weight[i];
+      if (score > bestScore + 1e-9) { bestScore = score; best = i; }
+    }
+    if (best < 0) break;
+    pick = best;
+  }
+  state.faceOrder = order;
 
   // Net lines: latitude rings + the vertical struts between windows.
   // LINE_STYLE picks how they're drawn (?lines=… in the address previews another).
