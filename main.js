@@ -9,6 +9,8 @@ const EARTH_R = 1.22;         // the core (the "earth"); the net sits just outsi
 const NET_R = 1.38;           // the satellite shell
 const MIN_BANDS = 18;         // 10° latitude bands → ~300 panels; adds bands automatically when full
 const PANEL_ASPECT = 4 / 3;   // target width:height of each window
+/** How the net is drawn: 'solid' | 'dashed' | 'dots' | 'ticks' | 'none'. */
+const LINE_STYLE = new URLSearchParams(location.search).get('lines') || 'solid';
 const PANEL_GAP = 0.07;       // gap between a lit panel and its frame (fraction of band height)
 const CAMERA_DIST = 4.2;
 const FOCUS_DIST = 2.75;
@@ -310,24 +312,26 @@ function buildNet(entryCount) {
     .sort((x, y) => x.key - y.key)
     .map((o) => o.id);
 
-  // Net lines: latitude rings + the vertical struts between windows
+  // Net lines: latitude rings + the vertical struts between windows.
+  // LINE_STYLE picks how they're drawn (?lines=… in the address previews another).
   const seg = [];
-  const pushArc = (pts) => { for (let i = 0; i < pts.length - 1; i++) seg.push(...pts[i].toArray(), ...pts[i + 1].toArray()); };
+  const pathsAll = [];                                   // every line as a list of points
+  const pushArc = (pts) => { pathsAll.push(pts); };
   const bands0 = Math.round(Math.PI / dLat);
   for (let b = 1; b < bands0; b++) {
     const lat = -Math.PI / 2 + b * dLat;
     const ring = [];
-    for (let i = 0; i <= 160; i++) ring.push(sph(lat, (i / 160) * Math.PI * 2));
+    for (let i = 0; i <= 320; i++) ring.push(sph(lat, (i / 320) * Math.PI * 2));
     pushArc(ring);
   }
   const nodeMap = new Map();
   const addNode = (p) => { const k = p.toArray().map((x) => x.toFixed(3)).join(); if (!nodeMap.has(k)) nodeMap.set(k, p); };
   for (const c of cells) {
     const arc = [];
-    for (let i = 0; i <= 4; i++) arc.push(sph(THREE.MathUtils.lerp(c.lat0, c.lat1, i / 4), c.lon0));
+    for (let i = 0; i <= 8; i++) arc.push(sph(THREE.MathUtils.lerp(c.lat0, c.lat1, i / 8), c.lon0));
     pushArc(arc);
     addNode(arc[0]);
-    addNode(arc[4]);
+    addNode(arc[8]);
   }
   // Poles: a satellite at each, with spokes to the nearest ring
   for (const s of [1, -1]) {
@@ -337,15 +341,62 @@ function buildNet(entryCount) {
     for (let k = 0; k < 8; k++) {
       const lon = (k / 8) * Math.PI * 2;
       const arc = [];
-      for (let i = 0; i <= 4; i++) arc.push(sph(THREE.MathUtils.lerp(lat, s * Math.PI / 2, i / 4), lon));
+      for (let i = 0; i <= 8; i++) arc.push(sph(THREE.MathUtils.lerp(lat, s * Math.PI / 2, i / 8), lon));
       pushArc(arc);
     }
   }
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-  netGroup.add(new THREE.LineSegments(lineGeo, fadeBackside(new THREE.LineBasicMaterial({
-    color: NET, transparent: true, opacity: 0.45, depthWrite: false,
-  }))));
+  const lineMat = () => fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.45, depthWrite: false }));
+  const addSegs = (arr, mat = lineMat()) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+    netGroup.add(new THREE.LineSegments(g, mat));
+  };
+  if (LINE_STYLE === 'solid') {
+    for (const pts of pathsAll) for (let i = 0; i < pts.length - 1; i++) seg.push(...pts[i].toArray(), ...pts[i + 1].toArray());
+    addSegs(seg);
+  } else if (LINE_STYLE === 'dashed') {
+    // short dashes with equal gaps, spaced by distance so rings and struts match
+    const DASH = 0.045, GAP = 0.04;
+    for (const pts of pathsAll) {
+      let d = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const len = pts[i].distanceTo(pts[i + 1]);
+        if (d % (DASH + GAP) < DASH) seg.push(...pts[i].toArray(), ...pts[i + 1].toArray());
+        d += len;
+      }
+    }
+    addSegs(seg, fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.4, depthWrite: false })));
+  } else if (LINE_STYLE === 'dots') {
+    // a dotted grid: tiny points every so often along each line
+    const STEP = 0.045, dots = [];
+    for (const pts of pathsAll) {
+      let next = 0, d = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const len = pts[i].distanceTo(pts[i + 1]);
+        while (next <= d + len) { dots.push(...pts[i].clone().lerp(pts[i + 1], (next - d) / len).toArray()); next += STEP; }
+        d += len;
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3));
+    netGroup.add(new THREE.Points(g, fadeBackside(new THREE.PointsMaterial({
+      color: NET, size: 0.02, map: makeDotTexture(), transparent: true, opacity: 0.95, depthWrite: false, sizeAttenuation: true,
+    }))));
+  } else if (LINE_STYLE === 'ticks') {
+    // only small + marks where the lines cross, like registration marks on a print
+    const T = 0.028;
+    for (const p of nodeMap.values()) {
+      const lat = Math.asin(THREE.MathUtils.clamp(p.y / NET_R, -1, 1));
+      if (Math.abs(lat) > Math.PI / 2 - 0.01) continue;
+      const lon = Math.atan2(p.x, p.z);
+      const q = (la, lo) => { const r = Math.cos(la) * NET_R; return [Math.sin(lo) * r, Math.sin(la) * NET_R, Math.cos(lo) * r]; };
+      seg.push(...q(lat - T, lon), ...q(lat + T, lon));
+      const dl = T / Math.max(0.2, Math.cos(lat));
+      seg.push(...q(lat, lon - dl), ...q(lat, lon + dl));
+    }
+    addSegs(seg, fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.7, depthWrite: false })));
+  }
+  // 'none': no lines at all, only the satellites and the panels' own spacing
 
   // Satellite nodes, softly twinkling
   const verts = [...nodeMap.values()];
