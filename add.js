@@ -114,7 +114,12 @@ function shrinkVideo(f, onProgress, { fit = true } = {}) {
     c.width = Math.round((v.videoWidth * scale) / 2) * 2;
     c.height = Math.round((v.videoHeight * scale) / 2) * 2;
     const ctx = c.getContext('2d');
-    const stream = c.captureStream(30);
+    // frames are sent by hand, one per frame of the source video, so the timing matches the original
+    // (letting the canvas send them on the screen's refresh gave uneven, juddery motion)
+    const stream = c.captureStream(0);
+    const track = stream.getVideoTracks()[0];
+    const perFrame = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+    if (!perFrame) { stream.removeTrack(track); stream.addTrack(c.captureStream(30).getVideoTracks()[0]); }
     const AUDIO = 96000;
     try {   // keep the sound if the browser lets us tap it
       const src = (v.captureStream || v.mozCaptureStream)?.call(v);
@@ -124,7 +129,7 @@ function shrinkVideo(f, onProgress, { fit = true } = {}) {
     // "fit": aim for TARGET_MB. Otherwise: good quality, at most about half the original's data rate.
     const videoBits = fit
       ? Math.max(350000, Math.min(4000000, (TARGET_MB * 8e6 * 0.92) / d - (hasAudio ? AUDIO : 0)))
-      : Math.max(800000, Math.min(6000000, ((f.size * 8) / d) * 0.5));
+      : Math.max(2500000, Math.min(8000000, ((f.size * 8) / d) * 0.6));
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: videoBits, audioBitsPerSecond: AUDIO });
     const chunks = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
@@ -132,10 +137,13 @@ function shrinkVideo(f, onProgress, { fit = true } = {}) {
     let raf = 0;
     const draw = () => {
       ctx.drawImage(v, 0, 0, c.width, c.height);
+      if (perFrame) track.requestFrame?.();
       onProgress?.(Math.min(1, v.currentTime / d));
-      if (!v.ended && !cancelled) raf = requestAnimationFrame(draw);
+      if (v.ended || cancelled) return;
+      if (perFrame) raf = v.requestVideoFrameCallback(draw);
+      else raf = requestAnimationFrame(draw);
     };
-    cleanup = () => { cancelAnimationFrame(raf); v.pause(); if (rec.state !== 'inactive') rec.stop(); URL.revokeObjectURL(url); };
+    cleanup = () => { if (perFrame) v.cancelVideoFrameCallback?.(raf); else cancelAnimationFrame(raf); v.pause(); if (rec.state !== 'inactive') rec.stop(); URL.revokeObjectURL(url); };
     v.muted = !hasAudio;
     rec.start(1000);
     try { await v.play(); } catch { v.muted = true; await v.play(); }
