@@ -11,7 +11,7 @@ const MIN_BANDS = 18;         // 10° latitude bands → ~300 panels; adds bands
 const PANEL_ASPECT = 4 / 3;   // target width:height of each window
 /** How the net is drawn: 'solid' | 'dashed' | 'dots' | 'ticks' | 'none'. */
 const LINE_STYLE = new URLSearchParams(location.search).get('lines') || 'solid';
-const PANEL_GAP = 0.07;       // gap between a lit panel and its frame (fraction of band height)
+const PANEL_GAP = 0;          // posts fill their whole cell, edge to edge
 const CAMERA_DIST = 4.2;
 const FOCUS_DIST = 2.75;
 // Palette: white / grey, with blue as the only highlight colour
@@ -431,7 +431,7 @@ function buildNet(entryCount) {
       pushArc(arc);
     }
   }
-  const lineMat = () => fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.45, depthWrite: false }));
+  const lineMat = () => fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.18, depthWrite: false }));
   const addSegs = (arr, mat = lineMat()) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
@@ -502,7 +502,7 @@ function buildNet(entryCount) {
         vFacing = smoothstep(-0.12, 0.12, dot(normalize(wp), normalize(cameraPosition - wp)));
         float tw = 0.55 + 0.45 * sin(uTime * 1.6 + phase);
         vA = tw;
-        gl_PointSize = (${LINE_STYLE === 'ticks' ? '0.015 + 0.01 * tw' : '0.026 + 0.016 * tw'}) * uScale / -mv.z;
+        gl_PointSize = (${LINE_STYLE === 'ticks' ? '0.015 + 0.01 * tw' : '0.018 + 0.012 * tw'}) * uScale / -mv.z;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
