@@ -10,7 +10,7 @@ const NET_R = 1.38;           // the satellite shell
 const MIN_BANDS = 18;         // 10° latitude bands → ~300 panels; adds bands automatically when full
 const PANEL_ASPECT = 4 / 3;   // target width:height of each window
 /** How the net is drawn: 'solid' | 'dashed' | 'dots' | 'ticks' | 'none'. */
-const LINE_STYLE = new URLSearchParams(location.search).get('lines') || 'solid';
+const LINE_STYLE = new URLSearchParams(location.search).get('lines') || 'ticks';
 const PANEL_GAP = 0.07;       // gap between a lit panel and its frame (fraction of band height)
 const CAMERA_DIST = 4.2;
 const FOCUS_DIST = 2.75;
@@ -384,7 +384,7 @@ function buildNet(entryCount) {
     }))));
   } else if (LINE_STYLE === 'ticks') {
     // only small + marks where the lines cross, like registration marks on a print
-    const T = 0.028;
+    const T = 0.014;
     for (const p of nodeMap.values()) {
       const lat = Math.asin(THREE.MathUtils.clamp(p.y / NET_R, -1, 1));
       if (Math.abs(lat) > Math.PI / 2 - 0.01) continue;
@@ -394,7 +394,7 @@ function buildNet(entryCount) {
       const dl = T / Math.max(0.2, Math.cos(lat));
       seg.push(...q(lat, lon - dl), ...q(lat, lon + dl));
     }
-    addSegs(seg, fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.7, depthWrite: false })));
+    addSegs(seg, fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.32, depthWrite: false })));
   }
   // 'none': no lines at all, only the satellites and the panels' own spacing
 
@@ -425,7 +425,7 @@ function buildNet(entryCount) {
         vFacing = smoothstep(-0.12, 0.12, dot(normalize(wp), normalize(cameraPosition - wp)));
         float tw = 0.55 + 0.45 * sin(uTime * 1.6 + phase);
         vA = tw;
-        gl_PointSize = (0.026 + 0.016 * tw) * uScale / -mv.z;
+        gl_PointSize = (0.015 + 0.01 * tw) * uScale / -mv.z;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
