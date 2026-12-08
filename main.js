@@ -10,7 +10,7 @@ const NET_R = 1.38;           // the satellite shell
 const MIN_BANDS = 18;         // 10° latitude bands → ~300 panels; adds bands automatically when full
 const PANEL_ASPECT = 4 / 3;   // target width:height of each window
 /** How the net is drawn: 'solid' | 'dashed' | 'dots' | 'ticks' | 'none'. */
-const LINE_STYLE = new URLSearchParams(location.search).get('lines') || 'ticks';
+const LINE_STYLE = new URLSearchParams(location.search).get('lines') || 'solid';
 const PANEL_GAP = 0.07;       // gap between a lit panel and its frame (fraction of band height)
 const CAMERA_DIST = 4.2;
 const FOCUS_DIST = 2.75;
@@ -502,7 +502,7 @@ function buildNet(entryCount) {
         vFacing = smoothstep(-0.12, 0.12, dot(normalize(wp), normalize(cameraPosition - wp)));
         float tw = 0.55 + 0.45 * sin(uTime * 1.6 + phase);
         vA = tw;
-        gl_PointSize = (0.015 + 0.01 * tw) * uScale / -mv.z;
+        gl_PointSize = (${LINE_STYLE === 'ticks' ? '0.015 + 0.01 * tw' : '0.026 + 0.016 * tw'}) * uScale / -mv.z;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
