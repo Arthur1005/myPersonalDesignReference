@@ -290,6 +290,81 @@ function cellOutline(cell, gap, r, n = 8) {
   return pts;
 }
 
+/**
+ * Cross marks at the panels' corners. Bands are offset like brickwork, so where two bands meet
+ * each would put marks at its own corners, side by side; a pair closer than half a panel is
+ * merged into one mark between them. Each mark remembers the panels it belongs to.
+ */
+function cornerMarks(cells, dLat) {
+  const rings = new Map();                                // lat → [{ lon, cells:Set }]
+  const add = (lat, lon, id, width) => {
+    const key = lat.toFixed(5);
+    if (!rings.has(key)) rings.set(key, { lat, pts: [] });
+    lon = THREE.MathUtils.euclideanModulo(lon + Math.PI, Math.PI * 2) - Math.PI;
+    rings.get(key).pts.push({ lon, cells: new Set([id]), width });
+  };
+  cells.forEach((c, id) => {
+    const w = c.lon1 - c.lon0;
+    for (const lat of [c.lat0, c.lat1]) { add(lat, c.lon0, id, w); add(lat, c.lon1, id, w); }
+  });
+  const marks = [];
+  for (const { lat, pts } of rings.values()) {
+    pts.sort((a, b) => a.lon - b.lon);
+    const groups = [];
+    for (const p of pts) {
+      const g = groups[groups.length - 1];
+      if (g && p.lon - g.last < Math.min(g.width, p.width) * 0.5) {
+        g.sum += p.lon; g.n++; g.last = p.lon; g.width = Math.min(g.width, p.width); p.cells.forEach((id) => g.cells.add(id));
+      } else groups.push({ sum: p.lon, n: 1, last: p.lon, first: p.lon, width: p.width, cells: new Set(p.cells) });
+    }
+    // the ring wraps around: join the last group to the first if they're close across ±180°
+    if (groups.length > 1) {
+      const a = groups[0], z = groups[groups.length - 1];
+      if (a.first + Math.PI * 2 - z.last < Math.min(a.width, z.width) * 0.5) {
+        a.sum = (a.sum + z.sum - z.n * Math.PI * 2) ; a.n += z.n;   // z sits just below +180°: count it as just below −180°
+        z.cells.forEach((id) => a.cells.add(id));
+        groups.pop();
+      }
+    }
+    for (const g of groups) marks.push({ lat, lon: g.sum / g.n, cells: [...g.cells] });
+  }
+  return marks;
+}
+
+/** Draw the cross marks (and their satellites), leaving out any that touch a lit panel. */
+function buildMarks() {
+  const T = 0.014;
+  const q = (la, lo) => { const r = Math.cos(la) * NET_R; return [Math.sin(lo) * r, Math.sin(la) * NET_R, Math.cos(lo) * r]; };
+  const seg = [], dots = [];
+  for (const m of state.marks) {
+    if (m.cells.some((id) => state.faceToEntry.has(id))) continue;   // a lit panel needs no frame
+    seg.push(...q(m.lat - T, m.lon), ...q(m.lat + T, m.lon));
+    const dl = T / Math.max(0.2, Math.cos(m.lat));
+    seg.push(...q(m.lat, m.lon - dl), ...q(m.lat, m.lon + dl));
+    dots.push(...q(m.lat, m.lon));
+  }
+  if (!state.markLines) {
+    state.markLines = new THREE.LineSegments(new THREE.BufferGeometry(),
+      fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.32, depthWrite: false })));
+    state.nodePoints.parent.add(state.markLines);
+  }
+  state.markLines.geometry.dispose();
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
+  state.markLines.geometry = lg;
+  // satellites at each mark, plus one at each pole
+  for (const s of [1, -1]) dots.push(0, s * NET_R, 0);
+  const n = dots.length / 3;
+  const phase = new Float32Array(n);
+  for (let i = 0; i < n; i++) phase[i] = (i * 2.399) % (Math.PI * 2);   // steady per position, so a rebuild doesn't reshuffle the twinkle
+  state.nodePoints.geometry.dispose();
+  const ng = new THREE.BufferGeometry();
+  ng.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3));
+  ng.setAttribute('phase', new THREE.BufferAttribute(phase, 1));
+  state.nodePoints.geometry = ng;
+  state.marksDirty = false;
+}
+
 function buildNet(entryCount) {
   let bands = MIN_BANDS;
   let layout = layoutCells(bands);
@@ -383,23 +458,14 @@ function buildNet(entryCount) {
       color: NET, size: 0.02, map: makeDotTexture(), transparent: true, opacity: 0.95, depthWrite: false, sizeAttenuation: true,
     }))));
   } else if (LINE_STYLE === 'ticks') {
-    // only small + marks where the lines cross, like registration marks on a print
-    const T = 0.014;
-    for (const p of nodeMap.values()) {
-      const lat = Math.asin(THREE.MathUtils.clamp(p.y / NET_R, -1, 1));
-      if (Math.abs(lat) > Math.PI / 2 - 0.01) continue;
-      const lon = Math.atan2(p.x, p.z);
-      const q = (la, lo) => { const r = Math.cos(la) * NET_R; return [Math.sin(lo) * r, Math.sin(la) * NET_R, Math.cos(lo) * r]; };
-      seg.push(...q(lat - T, lon), ...q(lat + T, lon));
-      const dl = T / Math.max(0.2, Math.cos(lat));
-      seg.push(...q(lat, lon - dl), ...q(lat, lon + dl));
-    }
-    addSegs(seg, fadeBackside(new THREE.LineBasicMaterial({ color: NET, transparent: true, opacity: 0.32, depthWrite: false })));
+    // only small + marks at panel corners, drawn (and re-drawn as panels light up) by buildMarks()
+    state.marks = cornerMarks(cells, dLat);
   }
   // 'none': no lines at all, only the satellites and the panels' own spacing
 
   // Satellite nodes, softly twinkling
-  const verts = [...nodeMap.values()];
+  // with cross marks, the satellites sit at the marks (and hide with them around lit panels)
+  const verts = LINE_STYLE === 'ticks' ? [] : [...nodeMap.values()];
   const nodePos = new Float32Array(verts.length * 3);
   const phase = new Float32Array(verts.length);
   verts.forEach((vv, i) => { nodePos.set(vv.toArray(), i * 3); phase[i] = Math.random() * Math.PI * 2; });
@@ -437,7 +503,9 @@ function buildNet(entryCount) {
         gl_FragColor = vec4(col, a * (0.55 + 0.45 * vA) * mix(uBackFade, 1.0, vFacing));
       }`,
   });
-  netGroup.add(new THREE.Points(nodeGeo, nodeMat));
+  state.nodePoints = new THREE.Points(nodeGeo, nodeMat);
+  netGroup.add(state.nodePoints);
+  if (state.marks) buildMarks();
   state.nodeMat = nodeMat;
 
   // One combined shell for picking (+ a faint shield tint); triangle -> cell lookup
@@ -553,6 +621,7 @@ function addPanel(entry, dayIndex, { stagger = true } = {}) {
   const cellId = state.faceOrder[dayIndex];
   const cell = state.faces[cellId];
   state.faceToEntry.set(cellId, dayIndex);
+  state.marksDirty = true;
 
   const mat = fadeBackside(new THREE.MeshBasicMaterial({
     color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
@@ -625,6 +694,7 @@ function rebuildPanels({ fresh = null } = {}) {
   if (state.entries.length > state.faces.length) {
     disposeGroup(netGroup);
     state.faces = [];
+    state.markLines = null; state.marks = null;
     buildNet(state.entries.length);
   }
   disposeGroup(panelGroup);
@@ -1097,6 +1167,7 @@ function tick() {
     if (f) { f.visible = !!lit; if (lit) f.material.opacity = 0.55 + 0.45 * Math.sin(t * 5); }
   }
 
+  if (state.marksDirty && state.marks && state.nodePoints) buildMarks();
   uBackFade.value += (BACK_FADE[coreMode] - uBackFade.value) * 0.1;
   stepFlight(now);
   controls.autoRotate = !dragging && !following && state.current < 0;
