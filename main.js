@@ -1093,7 +1093,8 @@ function tick() {
     else target = 0.95;
     m.material.opacity += (Math.min(age, 1) * target - m.material.opacity) * 0.12;
     const f = m.userData.frame;
-    if (f) f.material.opacity = lit ? 0.55 + 0.45 * Math.sin(t * 5) : hl && hl.size ? 0.3 : 0.9;
+    // no outline around panels; it only pulses on panels that match a keyword search
+    if (f) { f.visible = !!lit; if (lit) f.material.opacity = 0.55 + 0.45 * Math.sin(t * 5); }
   }
 
   uBackFade.value += (BACK_FADE[coreMode] - uBackFade.value) * 0.1;
