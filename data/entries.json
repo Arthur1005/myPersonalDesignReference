@@ -569,6 +569,51 @@
           "text": "Incredible"
         }
       ]
+    },
+    {
+      "id": "2026-12-08|ClockClock 24",
+      "date": "2026-12-08",
+      "title": "ClockClock 24",
+      "image": "entries/2026-12-08-7f69fb730beb47dc8ee94e649d3240df-hd-1080-s6h12.webp",
+      "video": "https://pub-d17162a0f9b842afb541853412f07e91.r2.dev/videos/2026-12-08-7f69fb730beb47dc8ee94e649d3240df-hd-1080-57tv9.webm",
+      "videoBytes": 1549248,
+      "frames": [
+        "entries/frames/2026-12-08-7f69fb730beb47dc8ee94e649d3240df-hd-1080-hef99.webp",
+        "entries/frames/2026-12-08-7f69fb730beb47dc8ee94e649d3240df-hd-1080-qeyjf.webp",
+        "entries/frames/2026-12-08-7f69fb730beb47dc8ee94e649d3240df-hd-1080-8bz95.webp",
+        "entries/frames/2026-12-08-7f69fb730beb47dc8ee94e649d3240df-hd-1080-i5abp.webp"
+      ],
+      "media": [
+        {
+          "image": "entries/2026-12-08-pasted-2026-12-08-1-kax29.webp"
+        },
+        {
+          "image": "entries/2026-12-08-pasted-2026-12-08-1-z9x46.webp"
+        },
+        {
+          "image": "entries/2026-12-08-pasted-2026-12-08-1-7lge2.webp"
+        }
+      ],
+      "author": "Human Since 1982",
+      "authorUrl": "https://www.humanssince1982.com/en-int?srsltid=AY6E960lMF2erVeS72fKNrNaFeP_4eHz6vY7-jqlko0NKQrAnDEtJslx",
+      "note": "Bold thinking, unity creates something mighty",
+      "links": [
+        {
+          "type": "website",
+          "url": "https://www.humanssince1982.com/en-int"
+        }
+      ],
+      "keywords": [
+        "artifact",
+        "unity",
+        "communication"
+      ],
+      "comments": [
+        {
+          "at": "2026-12-08T03:48:24.340Z",
+          "text": "It performs time rather than just showing it."
+        }
+      ]
     }
   ]
 }
