@@ -615,6 +615,38 @@
           "text": "It performs time rather than just showing it."
         }
       ]
+    },
+    {
+      "id": "2026-12-09|IKEA AI Prompted Catalogue",
+      "date": "2026-12-09",
+      "title": "IKEA AI Prompted Catalogue",
+      "image": "entries/2026-12-09-pasted-2026-12-09-1-xlwtl.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-09-youtube-2ixxk7avswq-zcize.webp",
+          "embed": {
+            "type": "youtube",
+            "id": "2IXxk7AvSwQ",
+            "url": "https://www.youtube.com/watch?v=2IXxk7AvSwQ",
+            "ar": 1.7778
+          },
+          "frames": [
+            "entries/frames/2026-12-09-youtube-2ixxk7avswq-2j9wb.webp",
+            "entries/frames/2026-12-09-youtube-2ixxk7avswq-f1-k7s4d.webp",
+            "entries/frames/2026-12-09-youtube-2ixxk7avswq-f2-2ugbw.webp",
+            "entries/frames/2026-12-09-youtube-2ixxk7avswq-f3-sxfrh.webp"
+          ]
+        },
+        {
+          "image": "entries/2026-12-09-pasted-2026-12-09-1-e7dnj.webp"
+        }
+      ],
+      "author": "IKEA Saudi - ايكيا السعودية",
+      "authorUrl": "https://www.youtube.com/@IKEAsaudia",
+      "note": "Ikea takes AI to another level. Considering the frustration of people using AI taking picture of their space and expect AI to renew their room.\n\nThis catalogue contains the AI prompt for people to place the physical catalogue in the space, then AI uses IKEA products to imagine the new look. The catalogue itself is a reference scale for more accurate result.",
+      "keywords": [
+        "ai"
+      ]
     }
   ]
 }
