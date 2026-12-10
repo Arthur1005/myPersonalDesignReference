@@ -72,12 +72,11 @@ function renderKeywords() {
     listEl.innerHTML = `<p class="find-empty">${q ? `No panels have “${esc(q)}” yet.` : 'No keywords on the globe yet.'}</p>`;
     return;
   }
-  const most = Math.max(...list.map(([, n]) => n));
   listEl.innerHTML = `
     ${fix ? `<p class="find-label">Nothing matches “${esc(q)}”. Did you mean:</p>` : ''}
     <div class="find-chips" role="listbox" aria-label="Keywords">${list.map(([k, n], i) => `
       <button type="button" role="option" class="find-chip${i === active && q ? ' on' : ''}" data-k="${esc(k)}" aria-selected="${i === active && !!q}"
-        style="--w:${most > 1 ? ((n - 1) / (most - 1)).toFixed(2) : 0}">${esc(k)}<span>${n}</span></button>`).join('')}
+        >${'<span class="kw-t">'}${esc(k)}</span><span>${n}</span></button>`).join('')}
     </div>`;
 }
 

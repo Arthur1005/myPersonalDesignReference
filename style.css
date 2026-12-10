@@ -1911,3 +1911,26 @@ body.finding .topbar, body.finding .owner, body.finding .help { visibility: hidd
   .find-chips { gap: 8px; }
 }
 @media (hover: none) { .find-card:hover b { color: inherit; } .find-card:hover .find-img img { transform: none; } }
+
+/* ---------- search: alignment pass ---------- */
+/* keywords: same size whatever their count; the count says how many */
+.find-chip { font-size: 15px; padding: 0 14px; height: 36px; align-items: center; gap: 8px; }
+.find-chip > .kw-t { display: block; transform: translateY(var(--organo-nudge, 0px)); }
+.find-chip > span:not(.kw-t) {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  font-size: 10.5px; line-height: 1; color: var(--dim); background: var(--field);
+}
+.find-chip:hover > span:not(.kw-t), .find-chip.on > span:not(.kw-t) { color: var(--accent); background: rgba(42, 107, 255, 0.1); }
+.find-chips { gap: 8px; align-items: center; }
+@media (max-width: 600px) { .find-chip { font-size: 14px; height: 34px; padding: 0 12px; } }
+/* header: icon, field and close button share one centre line */
+.find-head { align-items: center; }
+.find-head > svg { display: block; }
+.find-head input { line-height: 1.2; height: 1.2em; padding: 0; }
+.find-close svg { display: block; }
+/* title row: everything on one centre line */
+.find-title { align-items: center; }
+.find-back { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; }
+.find-chip > .kw-t { font-family: var(--font-keyword); font-variant-numeric: normal; }
+.find-chip { --organo-nudge: 0.12em; }   /* Organo draws its letters high in the line: measured −1.8 px at 15 px */
+.find-tags i { padding: 2px 7px 0; line-height: 1.5; }   /* same Organo correction for the small tags */
