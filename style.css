@@ -1788,3 +1788,126 @@ body.editing .m-dots { display: none; }          /* the strip does the dots' job
   line-height: 14px; color: #fff; background: rgba(20, 20, 20, 0.72);
 }
 @media (max-width: 600px) { .add-linkrow input { font-size: 16px; } }
+
+/* ---------- Search: an almost full-screen sheet ---------- */
+.find-open { display: inline-flex; align-items: center; gap: 7px; }
+.find-open svg { flex: none; }
+.find {
+  position: fixed; inset: 0; z-index: 40; padding: 2.5dvh 2.5dvw;
+  padding: max(2.5dvh, env(safe-area-inset-top)) 2.5dvw max(2.5dvh, env(safe-area-inset-bottom));
+  background: rgba(20, 20, 20, 0.18);
+  animation: find-fade 0.18s ease;
+}
+.find[hidden] { display: none; }
+.find-sheet {
+  height: 100%; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 22px; border: 1px solid var(--line);
+  background: rgba(250, 250, 248, 0.94); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.22);
+  animation: find-rise 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes find-fade { from { opacity: 0; } }
+@keyframes find-rise { from { opacity: 0; transform: translateY(14px) scale(0.99); } }
+body.finding { overflow: hidden; }
+body.finding .topbar, body.finding .owner, body.finding .help { visibility: hidden; }
+
+.find-head {
+  flex: none; display: flex; align-items: center; gap: 14px;
+  padding: 22px clamp(18px, 3vw, 40px); border-bottom: 1px solid var(--line); color: var(--dim);
+}
+.find-head:focus-within { color: var(--accent); }
+.find-head input {
+  flex: 1; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: none;
+  font-family: var(--font-title); font-size: clamp(22px, 3.2vw, 38px); font-weight: 700; color: var(--ink);
+  -webkit-appearance: none; appearance: none;
+}
+.find-head input::placeholder { color: rgba(0, 0, 0, 0.22); }
+.find-head input::-webkit-search-cancel-button { display: none; }
+.find-close {
+  flex: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; padding: 0;
+  display: grid; place-items: center; font: inherit; font-size: 22px; line-height: 1; color: var(--ink);
+  background: #fff; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.find-close:hover { border-color: var(--accent); color: var(--accent); }
+
+.find-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px clamp(18px, 3vw, 40px) 40px; -webkit-overflow-scrolling: touch; }
+.find-title {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 18px;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+}
+.find-word { font-family: var(--font-title); font-size: 13px; font-weight: 700; color: var(--ink); }
+.find-title > span:last-child:not(.find-word) { color: var(--accent); }
+.find-back {
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer;
+  font: inherit; font-size: 11px; letter-spacing: 0.06em; text-transform: none; color: var(--ink); -webkit-appearance: none; appearance: none;
+}
+.find-back:hover { border-color: var(--accent); color: var(--accent); }
+.find-label { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
+.find-empty { margin: 40px 0; text-align: center; color: var(--dim); }
+
+/* every keyword, bigger when it's on more panels */
+.find-chips { display: flex; flex-wrap: wrap; gap: 10px 10px; align-items: baseline; }
+.find-chip {
+  --w: 0;
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 0.35em 0.8em; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer;
+  font-family: var(--font-keyword); font-size: calc(14px + var(--w) * 16px); line-height: 1.2; color: var(--ink);
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s, transform 0.15s; -webkit-appearance: none; appearance: none;
+}
+.find-chip span { font-family: inherit; font-size: 11px; color: var(--dim); }
+.find-chip:hover, .find-chip.on { border-color: var(--accent); color: var(--accent); background: rgba(42, 107, 255, 0.05); }
+.find-chip:hover span, .find-chip.on span { color: var(--accent); }
+.find-chip:active { transform: scale(0.97); }
+
+/* results: a ruled grid (hairlines between every cell) */
+.find-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line);
+}
+.find-grid li { background: rgba(250, 250, 248, 1); display: flex; }
+.find-card {
+  width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 16px; text-align: left;
+  border: 0; background: none; cursor: pointer; font: inherit; color: var(--ink); -webkit-appearance: none; appearance: none;
+  transition: background-color 0.15s;
+}
+.find-card:hover { background: #fff; }
+.find-img { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #e9e9e6; }
+.find-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+.find-card:hover .find-img img { transform: scale(1.03); }
+.find-img em {
+  position: absolute; left: 8px; bottom: 8px; padding: 2px 7px; border-radius: 4px; font-style: normal;
+  font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgba(20, 20, 20, 0.7);
+}
+.find-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.find-card b { font-family: var(--font-title); font-size: 16px; font-weight: 700; line-height: 1.2; }
+.find-card:hover b { color: var(--accent); }
+.find-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.find-tags i { font-style: normal; font-family: var(--font-keyword); font-size: 11px; padding: 1px 7px; border-radius: 999px; color: var(--ink-2); background: var(--field); }
+.find-tags i.on { color: #fff; background: var(--accent); }
+
+/* keywords in a card: click one to see every panel with it */
+.kw-go { cursor: pointer; }
+.kw-go:hover { color: var(--accent); }
+
+@media (max-width: 600px) {
+  .find { padding: max(1.5dvh, env(safe-area-inset-top)) 2dvw max(1.5dvh, env(safe-area-inset-bottom)); }
+  .find-sheet { border-radius: 18px; }
+  .find-head { padding: 14px 16px; gap: 10px; }
+  .find-head input { font-size: 22px; }
+  .find-body { padding: 16px 16px 32px; }
+  .find-open-label { display: none; }
+  .find-open { padding-left: 11px; padding-right: 11px; }
+  .find-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .find-card { padding: 10px 10px 12px; }
+  .find-card b { font-size: 14px; }
+}
+/* hairlines drawn per cell, so an unfilled last row stays clear */
+.find-grid { gap: 0; background: none; border: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.find-grid li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.find-chip span { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .find-chip { font-size: calc(13px + var(--w) * 7px); }
+  .find-chips { gap: 8px; }
+}
+@media (hover: none) { .find-card:hover b { color: inherit; } .find-card:hover .find-img img { transform: none; } }

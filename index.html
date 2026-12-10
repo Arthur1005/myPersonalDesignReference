@@ -6,7 +6,7 @@
   <title>Design Orbit — a daily design reference</title>
   <meta name="description" content="One piece of design inspiration a day, stitched into a net around the globe." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27none%27 stroke=%27%236ff3ff%27 stroke-width=%272%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%232a6bff%27/%3E%3C/svg%3E" />
-  <meta name="build" content="f18689b952" />
+  <meta name="build" content="72a05245de" />
   <script>
     /* If this page is an old cached copy, load the current one (once). Keeps every file
        on the same version, so a half-updated mix can't show up on any device. */
@@ -21,7 +21,7 @@
       }).catch(function () {});
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=f6df8090" />
+  <link rel="stylesheet" href="style.css?v=f2edd057" />
   <script type="importmap">
     {
       "imports": {
@@ -35,8 +35,9 @@
         "./cursor.js": "./cursor.js?v=3fdb9b63",
         "./details.js": "./details.js?v=8dceaa55",
         "./embeds.js": "./embeds.js?v=98bb7d26",
+        "./explore.js": "./explore.js?v=ac7c9b83",
         "./gate.js": "./gate.js?v=4ab23ba1",
-        "./keywords.js": "./keywords.js?v=2571ee82",
+        "./keywords.js": "./keywords.js?v=0ffd35f7",
         "./lightbox.js": "./lightbox.js?v=5675e741",
         "./logo.js": "./logo.js?v=7864cb24",
         "./main.js": "./main.js?v=7f556026",
@@ -74,9 +75,27 @@
   <div class="topbar">
     <button id="add-open" class="add-open" type="button" hidden>+ Add</button>
     <button id="mod-open" class="cal-toggle mod-open" type="button" aria-controls="mod" hidden>Comments</button>
+    <button id="find-open" class="cal-toggle find-open" type="button" aria-expanded="false" aria-controls="find" aria-label="Search keywords">
+      <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+      <span class="find-open-label">Search</span>
+    </button>
     <button id="cal-toggle" class="cal-toggle" type="button" aria-expanded="false" aria-controls="calendar">
       <span class="cal-flame" id="cal-streak">0</span> day streak · Calendar
     </button>
+  </div>
+
+  <div id="find" class="find" role="dialog" aria-modal="true" aria-label="Search the globe by keyword" hidden>
+    <div class="find-sheet">
+      <header class="find-head">
+        <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+        <input id="find-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search a keyword…" aria-label="Search a keyword" />
+        <button type="button" class="find-close" id="find-close" aria-label="Close search">×</button>
+      </header>
+      <div class="find-body">
+        <div class="find-title" id="find-title"></div>
+        <div id="find-list"></div>
+      </div>
+    </div>
   </div>
 
   <section id="mod" class="calendar mod" aria-label="Visitor comments waiting for approval" hidden>
@@ -356,13 +375,14 @@
 
   <script type="module" src="gate.js?v=4ab23ba1"></script>
   <script type="module" src="main.js?v=7f556026"></script>
-  <script type="module" src="keywords.js?v=2571ee82"></script>
+  <script type="module" src="keywords.js?v=0ffd35f7"></script>
   <script type="module" src="details.js?v=8dceaa55"></script>
   <script type="module" src="comments.js?v=10f1f5c4"></script>
   <script type="module" src="add.js?v=539c1863"></script>
   <script type="module" src="storage.js?v=fca75c78"></script>
   <script type="module" src="related.js?v=8bb49e5e"></script>
   <script type="module" src="lightbox.js?v=5675e741"></script>
+  <script type="module" src="explore.js?v=ac7c9b83"></script>
   <script type="module" src="logo.js?v=7864cb24"></script>
   <script type="module" src="cursor.js?v=3fdb9b63"></script>
   <script type="module" src="calendar.js?v=e2559ab3"></script>

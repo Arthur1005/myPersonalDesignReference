@@ -147,6 +147,14 @@ function makeChip(w) {
   const li = document.createElement('li');
   const label = document.createElement('span');
   label.textContent = w;
+  label.className = 'kw-go';
+  label.title = `See every panel with “${w}”`;
+  label.setAttribute('role', 'button');
+  label.tabIndex = 0;
+  // click a keyword: light up every panel that has it (explore.js)
+  const go = () => window.dispatchEvent(new CustomEvent('orbit:find', { detail: { word: w } }));
+  label.addEventListener('click', go);
+  label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   li.appendChild(label);
   if (editMode) {
     const x = document.createElement('button');
