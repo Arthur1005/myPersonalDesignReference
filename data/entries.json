@@ -718,6 +718,28 @@
         "branding",
         "cis"
       ]
+    },
+    {
+      "id": "2026-12-12|Plastic Vinyl | CD collection app",
+      "date": "2026-12-12",
+      "title": "Plastic Vinyl | CD collection app",
+      "image": "entries/2026-12-12-pasted-2026-12-12-1-iex3c.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-12-instagram-dgkue-pzcih-e8id1.webp",
+          "embed": {
+            "type": "instagram",
+            "id": "DgkUE_PzCih",
+            "url": "https://www.instagram.com/p/DgkUE_PzCih/",
+            "kind": "p"
+          }
+        },
+        {
+          "image": "entries/2026-12-12-pasted-2026-12-12-1-yjzs2.webp"
+        }
+      ],
+      "author": "Plastic Vinyl",
+      "authorUrl": "https://myplastic.app/"
     }
   ]
 }
