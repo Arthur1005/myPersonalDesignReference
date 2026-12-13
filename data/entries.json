@@ -740,6 +740,40 @@
       ],
       "author": "Plastic Vinyl",
       "authorUrl": "https://myplastic.app/"
+    },
+    {
+      "id": "2026-12-13|Strata",
+      "date": "2026-12-13",
+      "title": "Strata",
+      "image": "entries/2026-12-13-instagram-daumaj0gswx-yjrgl.webp",
+      "embed": {
+        "type": "instagram",
+        "id": "DaumaJ0gsWx",
+        "url": "https://www.instagram.com/p/DaumaJ0gsWx/",
+        "kind": "p"
+      },
+      "media": [
+        {
+          "image": "entries/2026-12-13-2354453648-wvh18.webp"
+        },
+        {
+          "image": "entries/2026-12-13-576476-g0g91.webp"
+        },
+        {
+          "image": "entries/2026-12-13-wrpjg-nqztw.webp"
+        }
+      ],
+      "author": "Aleksandr Misiukevich",
+      "authorUrl": "https://www.behance.net/miskvch",
+      "note": "The use of monochromatic stainless steel paired with pops of orange creates a striking contrast. The feature only activates when the magnet is placed on the orange dot.",
+      "keywords": [
+        "industrial design",
+        "steel",
+        "creativity",
+        "innovation",
+        "unconventional",
+        "furniture"
+      ]
     }
   ]
 }
