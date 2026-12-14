@@ -774,6 +774,48 @@
         "unconventional",
         "furniture"
       ]
+    },
+    {
+      "id": "2026-12-14|Carton Studio",
+      "date": "2026-12-14",
+      "title": "Carton Studio",
+      "image": "entries/2026-12-14-pasted-2026-12-14-1-ocf5k.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-14-pasted-2026-12-14-1-5cc4x.webp"
+        },
+        {
+          "image": "entries/2026-12-14-pasted-2026-12-14-1-6qw8g.webp"
+        },
+        {
+          "image": "entries/2026-12-14-pasted-2026-12-14-1-xi8ku.webp"
+        },
+        {
+          "image": "entries/2026-12-14-img-4050-j7mey.webp"
+        },
+        {
+          "image": "entries/2026-12-14-img-4049-dqxos.webp"
+        }
+      ],
+      "author": "Fuyuki Shimazu | 島津冬樹",
+      "authorUrl": "https://www.instagram.com/carton_wallet/",
+      "links": [
+        {
+          "type": "website",
+          "url": "https://carton-f.com/"
+        }
+      ],
+      "keywords": [
+        "creativity",
+        "second-hand",
+        "recycle"
+      ],
+      "comments": [
+        {
+          "at": "2026-12-14T12:09:20.795Z",
+          "text": "Creates experimental, upcycled furniture and lighting through his design studio Carton Studio, transforming everyday discards like cardboard boxes, plastic bottles, and shopping bags into functional home objects."
+        }
+      ]
     }
   ]
 }
