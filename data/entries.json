@@ -816,6 +816,33 @@
           "text": "Creates experimental, upcycled furniture and lighting through his design studio Carton Studio, transforming everyday discards like cardboard boxes, plastic bottles, and shopping bags into functional home objects."
         }
       ]
+    },
+    {
+      "id": "2026-12-15|Payphone Mic",
+      "date": "2026-12-15",
+      "title": "Payphone Mic",
+      "image": "entries/2026-12-15-img-4058-b4vg7.jpg",
+      "media": [
+        {
+          "image": "entries/2026-12-15-img-4059-0bfia.jpg"
+        },
+        {
+          "image": "entries/2026-12-15-instagram-dgicwlobycc-w148s.jpg",
+          "embed": {
+            "type": "instagram",
+            "id": "DgIcWlOBycc",
+            "url": "https://www.instagram.com/reel/DgIcWlOBycc/",
+            "kind": "reel"
+          }
+        }
+      ],
+      "author": "Trash Talk Studio",
+      "authorUrl": "https://trashtalkaudio.com/",
+      "keywords": [
+        "twist",
+        "creativity",
+        "design precedent"
+      ]
     }
   ]
 }
