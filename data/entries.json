@@ -904,6 +904,49 @@
         "goat",
         "brand system"
       ]
+    },
+    {
+      "id": "2026-12-18|Michele Merlo",
+      "date": "2026-12-18",
+      "title": "Michele Merlo",
+      "image": "entries/2026-12-18-pasted-2026-12-18-1-6084v.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-18-vimeo-1120064420-odaxh.webp",
+          "embed": {
+            "type": "vimeo",
+            "id": "1120064420",
+            "url": "https://vimeo.com/1120064420",
+            "ar": 0.5624
+          }
+        },
+        {
+          "image": "entries/2026-12-18-vimeo-1120064057-ppz47.webp",
+          "embed": {
+            "type": "vimeo",
+            "id": "1120064057",
+            "url": "https://vimeo.com/1120064057",
+            "ar": 0.5624
+          }
+        },
+        {
+          "image": "entries/2026-12-18-vimeo-980482046-yk5xd.webp",
+          "embed": {
+            "type": "vimeo",
+            "id": "980482046",
+            "url": "https://vimeo.com/980482046",
+            "ar": 0.5624
+          }
+        }
+      ],
+      "author": "Michele Merlo",
+      "authorUrl": "https://michelemerlo.net/",
+      "note": "Innovative scanning artist that turn something analogue into digital creations, such as dithering, CRT TV, and pen plotter, etc.",
+      "keywords": [
+        "print",
+        "digital scanning",
+        "mixmedia"
+      ]
     }
   ]
 }
