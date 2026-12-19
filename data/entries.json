@@ -947,6 +947,43 @@
         "digital scanning",
         "mixmedia"
       ]
+    },
+    {
+      "id": "2026-12-19|PUEBCO",
+      "date": "2026-12-19",
+      "title": "PUEBCO",
+      "image": "entries/2026-12-19-pasted-2026-12-19-1-g0nz5.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-19-pasted-2026-12-19-1-hxa7s.webp"
+        },
+        {
+          "image": "entries/2026-12-19-pasted-2026-12-19-1-7vinq.webp"
+        },
+        {
+          "image": "entries/2026-12-19-pasted-2026-12-19-1-em38x.webp"
+        },
+        {
+          "image": "entries/2026-12-19-pasted-2026-12-19-1-eye75.webp"
+        }
+      ],
+      "author": "Hirotaka Tanaka",
+      "authorUrl": "https://puebco.com/",
+      "note": "Founded by Hirotaka Tanaka in Tokyo, PUEBCO transforms repurposed military materials and textiles from diverse cultures into unique, vintage-inspired products with distinctive character.",
+      "links": [
+        {
+          "type": "website",
+          "url": "https://puebco.com/"
+        }
+      ],
+      "keywords": [
+        "second-life",
+        "innovation",
+        "product design",
+        "textile",
+        "texture",
+        "fashion"
+      ]
     }
   ]
 }
