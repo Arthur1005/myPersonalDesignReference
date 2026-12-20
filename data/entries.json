@@ -991,6 +991,33 @@
           "text": "REBORN, REUSE, RETURN"
         }
       ]
+    },
+    {
+      "id": "2026-12-20|Rundom Art",
+      "date": "2026-12-20",
+      "title": "Rundom Art",
+      "image": "entries/2026-12-20-23435456765-2zta9.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-20-324546578765-1f3hq.webp"
+        },
+        {
+          "image": "entries/2026-12-20-instagram-dg8b1zmho4f-azz50.webp",
+          "embed": {
+            "type": "instagram",
+            "id": "Dg8B1ZMhO4f",
+            "url": "https://www.instagram.com/p/Dg8B1ZMhO4f/",
+            "kind": "p"
+          }
+        }
+      ],
+      "author": "Rundom Art",
+      "authorUrl": "https://www.instagram.com/rundom_art/",
+      "keywords": [
+        "randomness",
+        "artwork",
+        "pastels"
+      ]
     }
   ]
 }
