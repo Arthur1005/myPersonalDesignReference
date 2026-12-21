@@ -1019,6 +1019,45 @@
         "artwork",
         "pastels"
       ]
+    },
+    {
+      "id": "2026-12-21|Beerchatch",
+      "date": "2026-12-21",
+      "title": "Beerchatch",
+      "image": "entries/2026-12-21-pasted-2026-12-21-1-s7vuv.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-21-youtube-4dnrfl3ytrs-zjjru.webp",
+          "frames": [
+            "entries/frames/2026-12-21-youtube-4dnrfl3ytrs-cxtnn.webp",
+            "entries/frames/2026-12-21-youtube-4dnrfl3ytrs-f1-wa7j6.webp",
+            "entries/frames/2026-12-21-youtube-4dnrfl3ytrs-f2-3flfb.webp",
+            "entries/frames/2026-12-21-youtube-4dnrfl3ytrs-f3-g0fbt.webp"
+          ],
+          "embed": {
+            "type": "youtube",
+            "id": "4DNRFl3yTRs",
+            "url": "https://www.youtube.com/watch?v=4DNRFl3yTRs",
+            "ar": 1.7778
+          }
+        },
+        {
+          "image": "entries/2026-12-21-pasted-2026-12-21-1-hrehb.webp"
+        },
+        {
+          "image": "entries/2026-12-21-pasted-2026-12-21-1-3x1gn.webp"
+        }
+      ],
+      "author": "beerchatch",
+      "authorUrl": "https://www.youtube.com/@EasyWeeds",
+      "note": "AI artist",
+      "keywords": [
+        "ai",
+        "ai images",
+        "ai artwork",
+        "ai video",
+        "texture"
+      ]
     }
   ]
 }
