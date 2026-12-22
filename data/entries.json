@@ -1064,6 +1064,31 @@
         "ai video",
         "texture"
       ]
+    },
+    {
+      "id": "2026-12-22|Say Touché",
+      "date": "2026-12-22",
+      "title": "Say Touché",
+      "image": "entries/2026-12-22-pasted-2026-12-22-1-kfqpi.webp",
+      "media": [
+        {
+          "image": "entries/2026-12-22-pasted-2026-12-22-1-j731b.webp"
+        },
+        {
+          "image": "entries/2026-12-22-e6rdugh-n8i6c.webp"
+        },
+        {
+          "image": "entries/2026-12-22-pasted-2026-12-22-1-5wjwy.webp"
+        }
+      ],
+      "author": "Jae-rin Lim and AKMU's Lee Chan-hyuk",
+      "authorUrl": "https://int.saytouche.kr/",
+      "note": "A Korean lifestyle and homeware brand offering thoughtfully curated pieces with a playful design aesthetic, including rugs, lighting, tableware, placemats, and leather accessories.",
+      "keywords": [
+        "innovation",
+        "twist",
+        "everydayobject"
+      ]
     }
   ]
 }
