@@ -6,7 +6,7 @@
   <title>Design Orbit — a daily design reference</title>
   <meta name="description" content="One piece of design inspiration a day, stitched into a net around the globe." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27none%27 stroke=%27%236ff3ff%27 stroke-width=%272%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%232a6bff%27/%3E%3C/svg%3E" />
-  <meta name="build" content="9e9894be78" />
+  <meta name="build" content="c1c1cd3108" />
   <script>
     /* If this page is an old cached copy, load the current one (once). Keeps every file
        on the same version, so a half-updated mix can't show up on any device. */
@@ -21,7 +21,7 @@
       }).catch(function () {});
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=3806d48a" />
+  <link rel="stylesheet" href="style.css?v=7567ad6b" />
   <script type="importmap">
     {
       "imports": {
@@ -41,6 +41,7 @@
         "./lightbox.js": "./lightbox.js?v=5675e741",
         "./logo.js": "./logo.js?v=7864cb24",
         "./main.js": "./main.js?v=7f556026",
+        "./menu.js": "./menu.js?v=de129d3a",
         "./r2.js": "./r2.js?v=c9f68e38",
         "./related.js": "./related.js?v=8bb49e5e",
         "./storage.js": "./storage.js?v=fca75c78",
@@ -82,7 +83,11 @@
     <button id="cal-toggle" class="cal-toggle" type="button" aria-expanded="false" aria-controls="calendar">
       <span class="cal-flame" id="cal-streak">0</span> day streak · Calendar
     </button>
+    <button id="menu-btn" class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" aria-haspopup="menu">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path class="b1" d="M4 6h12"/><path class="b2" d="M4 10h12"/><path class="b3" d="M4 14h12"/></svg>
+    </button>
   </div>
+  <nav id="menu" class="menu" role="menu" aria-label="Menu" hidden></nav>
 
   <div id="find" class="find" role="dialog" aria-modal="true" aria-label="Search the globe by keyword" hidden>
     <div class="find-sheet">
@@ -383,6 +388,7 @@
   <script type="module" src="related.js?v=8bb49e5e"></script>
   <script type="module" src="lightbox.js?v=5675e741"></script>
   <script type="module" src="explore.js?v=5d74fa85"></script>
+  <script type="module" src="menu.js?v=de129d3a"></script>
   <script type="module" src="logo.js?v=7864cb24"></script>
   <script type="module" src="cursor.js?v=3fdb9b63"></script>
   <script type="module" src="calendar.js?v=e2559ab3"></script>
