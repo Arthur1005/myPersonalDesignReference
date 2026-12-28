@@ -1249,6 +1249,44 @@
         "creativity",
         "interesting"
       ]
+    },
+    {
+      "id": "2026-12-28|Pukka",
+      "date": "2026-12-28",
+      "title": "Pukka",
+      "image": "entries/2026-12-28-instagram-dgi43brhsjo-qnlit.jpg",
+      "embed": {
+        "type": "instagram",
+        "id": "Dgi43brhsjO",
+        "url": "https://www.instagram.com/reel/Dgi43brhsjO/",
+        "kind": "reel"
+      },
+      "media": [
+        {
+          "image": "entries/2026-12-28-instagram-df-1umwh2k-jsjeu.jpg",
+          "embed": {
+            "type": "instagram",
+            "id": "Df-1umWh2K-",
+            "url": "https://www.instagram.com/reel/Df-1umWh2K-/",
+            "kind": "reel"
+          }
+        },
+        {
+          "image": "entries/2026-12-28-instagram-ddfmfzohbnh-es48o.jpg",
+          "embed": {
+            "type": "instagram",
+            "id": "DdfMfZOhbnH",
+            "url": "https://www.instagram.com/reel/DdfMfZOhbnH/",
+            "kind": "reel"
+          }
+        }
+      ],
+      "author": "Pukka",
+      "authorUrl": "https://www.instagram.com/pukka_japan?dmpr=djNpaXB4aDU4Nm1n",
+      "keywords": [
+        "innovation",
+        "creativity"
+      ]
     }
   ]
 }
