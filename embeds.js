@@ -16,6 +16,14 @@ export const PROVIDERS = {
 
 /** Read a pasted link. Returns { type, id, url, h?, short? } or null if it isn't one we can play. */
 export function parseLink(raw) {
+  // pasted embed code (Instagram's blockquote, a YouTube iframe…): use the first supported address in it
+  raw = String(raw || '').trim();
+  if (/[<\s]/.test(raw)) {
+    const found = raw.match(/https?:\/\/[^\s"'<>]+/g) || [];
+    const hit = found.map((x) => x.replace(/&amp;/g, '&')).find((x) => /instagram\.com|youtu\.?be|vimeo\.com|tiktok\.com/.test(x) && !/embed\.js/.test(x));
+    if (!hit) return null;
+    raw = hit;
+  }
   let u;
   try { u = new URL(String(raw).trim().replace(/^(?!https?:\/\/)/i, 'https://')); } catch { return null; }
   const host = u.hostname.replace(/^(www|m|music)\./, '');

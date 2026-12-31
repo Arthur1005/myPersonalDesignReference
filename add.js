@@ -352,7 +352,7 @@ async function addLink(raw) {
       if (!$('add-author').value.trim() && p.info.author) $('add-author').value = p.info.author;
       if (!$('add-author-url').value.trim() && p.info.authorUrl) $('add-author-url').value = p.info.authorUrl;
     }
-    if (!p.real) showErr(errFile, `${PROVIDERS[p.embed.type]} doesn’t share a picture of it, so the globe will show a plain tile. After adding, open the panel and use Edit → Change cover picture to give it a screenshot.`);
+    if (!p.real) showErr(errFile, `${PROVIDERS[p.embed.type]} doesn’t share a picture of it, so the globe will show a plain tile. After adding, open the panel and use Edit → Paste cover picture (copy the post’s image or a screenshot first).`);
   } catch (err) {
     showErr(errFile, err.message);
   } finally {
@@ -493,6 +493,7 @@ window.addEventListener('orbit:media', (ev) => {
   const st = window.orbit.state;
   const m = window.orbit.mediaOf(st.entries[st.current])[index];
   $('p-still').hidden = !m?.embed;
+  $('p-still-paste').hidden = !m?.embed;
   removeBtn.textContent = 'Remove from panel';
   removeBtn.classList.remove('confirm');
   $('p-replace').textContent = ev.detail.count > 1 ? 'Replace this one' : 'Replace image or video';
@@ -530,6 +531,22 @@ window.addEventListener('orbit:reorder', (ev) => {
   pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true;
   document.body.append(pick);
   $('p-still').addEventListener('click', () => pick.click());
+  // paste a copied image or screenshot straight in as the cover (Instagram shares no picture of its own)
+  $('p-still-paste').addEventListener('click', async () => {
+    const b = $('p-still-paste');
+    const say = (t) => { b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Paste cover picture'; }, 2200); };
+    const st = window.orbit.state;
+    const e = st.entries[st.current];
+    if (!e) return;
+    let got;
+    try { got = (await clipboardFiles()).filter((f) => !isVideo(f)); } catch { say('Clipboard not allowed here'); return; }
+    if (!got.length) { say('No image on the clipboard'); return; }
+    const at = st.media || 0;
+    say('Adding…');
+    await setMediaImage(e, at, got[0]);
+    window.orbit.showMedia(at);
+    say('Cover updated ✓');
+  });
   pick.addEventListener('change', async () => {
     const f = pick.files[0];
     pick.value = '';
@@ -666,7 +683,7 @@ whenReady(() => { openBtn.hidden = !editMode; });
   menu.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.id === 'p-remove' && b.classList.contains('confirm')) return;
-    if (b.id === 'p-copy' || b.id === 'p-paste') { setTimeout(() => set(false), 1400); return; }
+    if (b.id === 'p-copy' || b.id === 'p-paste' || b.id === 'p-still-paste') { setTimeout(() => set(false), 1400); return; }
     set(false);
   });
   document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('.media-actions')) set(false); });

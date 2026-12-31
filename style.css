@@ -2025,3 +2025,15 @@ body.finding .topbar, body.finding .owner, body.finding .help { visibility: hidd
   .panel figure .m-strip { justify-self: stretch; align-self: stretch; width: auto; }
   .panel figure .media-actions { justify-self: end; }
 }
+
+/* ---------- Instagram in the card: its own width, the height it reports (no cropped inner scroll) ---------- */
+.panel figure.is-ig { background: #fafafa; overflow-y: auto; place-items: start center; padding: 14px 0; }
+.panel figure.is-ig > iframe {
+  width: min(100%, 400px); max-width: 400px; aspect-ratio: auto; max-height: none;
+  height: 600px; background: #fff; border-radius: 4px;
+}
+@media (max-width: 600px) {
+  .panel figure.is-ig { grid-template-rows: auto auto; overflow: hidden; padding: 0; }
+  .panel figure.is-ig > iframe { grid-row: 1; width: min(100%, 400px); height: 560px; max-height: none; margin: 10px 0; justify-self: center; align-self: start; }
+  .panel figure.is-ig .m-nav { top: 45%; }
+}

@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<style>body{font:12px sans-serif;margin:8px;display:flex;flex-wrap:wrap;gap:10px}div{width:330px}iframe{width:326px;height:560px;border:1px solid #ccc}</style>
-<div>A: /p/ID/embed/<br><iframe src="https://www.instagram.com/p/Dek8yKQh8Bj/embed/"></iframe></div>
-<div>B: /p/ID/embed/captioned/<br><iframe src="https://www.instagram.com/p/Dek8yKQh8Bj/embed/captioned/"></iframe></div>
-<div>C: reel /reel/ID/embed/<br><iframe src="https://www.instagram.com/reel/Dgi43brhsjO/embed/"></iframe></div>
-<div>D: reel as /p/ID/embed/<br><iframe src="https://www.instagram.com/p/Dgi43brhsjO/embed/"></iframe></div>
-<pre id="msg">postMessages:</pre>
-<script>addEventListener('message',e=>{if(/instagram/.test(e.origin)){const p=document.getElementById('msg');p.textContent+='\n'+e.origin+' '+String(typeof e.data==='string'?e.data:JSON.stringify(e.data)).slice(0,160)}})</script>

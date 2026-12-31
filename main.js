@@ -949,6 +949,18 @@ function renderStrip(list, at) {
   strip.addEventListener('contextmenu', (ev) => ev.preventDefault());
 }
 
+/* Instagram's player reports the height it needs (header, video, likes) for its width;
+   use it so nothing is cut off inside a small scrolling box. */
+window.addEventListener('message', (ev) => {
+  if (ev.origin !== 'https://www.instagram.com') return;
+  const frame = el('p-embed');
+  if (ev.source !== frame.contentWindow) return;
+  let d = ev.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return; } }
+  const h = d?.type === 'MEASURE' && Number(d.details?.height);
+  if (h > 100) frame.style.height = `${Math.ceil(h)}px`;
+});
+
 function showMedia(i) {
   const e = state.entries[state.current];
   if (!e) return;
@@ -963,9 +975,10 @@ function showMedia(i) {
   const frame = el('p-embed');
   const fig = frame.parentElement;
   fig.classList.toggle('is-embed', !!m.embed);
+  fig.classList.toggle('is-ig', m.embed?.type === 'instagram');
   if (m.embed) {
     const src = embedSrc(m.embed);
-    if (frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
+    if (frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; frame.style.height = ''; }
     frame.title = `${PROVIDERS[m.embed.type] || 'Video'} player`;
     fig.style.setProperty('--ar', String(embedAspect(m.embed)));
     frame.hidden = false;
