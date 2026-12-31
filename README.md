@@ -207,3 +207,13 @@ fonts/              Orbitron (logo), Octarine (titles), Organo (keywords), see f
 ## Updating files
 
 `tools/stamp.py` gives every script and the stylesheet a version tag in `index.html` (the git pre-commit hook runs it). Each device then always loads one matching set of files, and an old cached page reloads itself to the current one. If you edit files by hand, run `python3 tools/stamp.py` before committing.
+
+## Instagram covers (optional)
+
+Instagram doesn't let web pages read a post's picture, so the globe shows a plain tile for Instagram links unless you paste a picture (Edit → Paste cover picture). To have the picture fetched automatically:
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Worker** (start from "Hello World"), name it e.g. `ig-cover`, **Deploy**.
+2. **Edit code**, replace everything with `cloudflare/ig-cover-worker.js`, **Deploy**.
+3. Copy the Worker's address (e.g. `https://ig-cover.yourname.workers.dev`) into `IG_COVER_URL` in `config.js`.
+
+Adding an Instagram link then fills in its picture, and Edit → **Get picture from Instagram** refetches it for older items. Private or removed posts still need a pasted picture.

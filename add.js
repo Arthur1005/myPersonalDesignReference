@@ -4,7 +4,7 @@
  *  with everything else when you press "Save to GitHub".
  * ------------------------------------------------------------------ */
 import { editMode, createEntry, replaceMedia, addMedia, removeMedia, makeCover, reorderMedia, setMediaImage, whenReady } from './store.js';
-import { prepareLink, parseLink, PROVIDERS } from './embeds.js';
+import { prepareLink, parseLink, PROVIDERS, IG_COVERS_ON, fetchIgCover } from './embeds.js';
 import { R2_ON } from './r2.js';
 
 const $ = (id) => document.getElementById(id);
@@ -494,6 +494,7 @@ window.addEventListener('orbit:media', (ev) => {
   const m = window.orbit.mediaOf(st.entries[st.current])[index];
   $('p-still').hidden = !m?.embed;
   $('p-still-paste').hidden = !m?.embed;
+  $('p-still-ig').hidden = !(IG_COVERS_ON && m?.embed?.type === 'instagram');
   removeBtn.textContent = 'Remove from panel';
   removeBtn.classList.remove('confirm');
   $('p-replace').textContent = ev.detail.count > 1 ? 'Replace this one' : 'Replace image or video';
@@ -531,6 +532,24 @@ window.addEventListener('orbit:reorder', (ev) => {
   pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true;
   document.body.append(pick);
   $('p-still').addEventListener('click', () => pick.click());
+  // fetch the post's own picture again through the Cloudflare helper
+  $('p-still-ig').addEventListener('click', async () => {
+    const b = $('p-still-ig');
+    const say = (t, ms = 2600) => { b.textContent = t; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Get picture from Instagram'; }, ms); };
+    const st = window.orbit.state;
+    const e = st.entries[st.current];
+    const at = st.media || 0;
+    const m = e && window.orbit.mediaOf(e)[at];
+    if (!m?.embed) return;
+    say('Fetching…', 60000);
+    try {
+      await setMediaImage(e, at, await fetchIgCover(m.embed));
+      window.orbit.showMedia(at);
+      say('Picture updated ✓');
+    } catch (err) {
+      say(/private|removed|login/i.test(err.message) ? 'Instagram didn’t share it' : 'Couldn’t fetch it');
+    }
+  });
   // paste a copied image or screenshot straight in as the cover (Instagram shares no picture of its own)
   $('p-still-paste').addEventListener('click', async () => {
     const b = $('p-still-paste');
@@ -683,7 +702,7 @@ whenReady(() => { openBtn.hidden = !editMode; });
   menu.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.id === 'p-remove' && b.classList.contains('confirm')) return;
-    if (b.id === 'p-copy' || b.id === 'p-paste' || b.id === 'p-still-paste') { setTimeout(() => set(false), 1400); return; }
+    if (b.id === 'p-copy' || b.id === 'p-paste' || b.id === 'p-still-paste' || b.id === 'p-still-ig') { setTimeout(() => set(false), 1400); return; }
     set(false);
   });
   document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('.media-actions')) set(false); });

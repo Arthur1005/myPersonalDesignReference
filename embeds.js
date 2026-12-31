@@ -7,6 +7,8 @@
  *  flips through them like a video panel.
  * ------------------------------------------------------------------ */
 
+import { IG_COVER_URL } from './config.js';
+
 export const PROVIDERS = {
   youtube: 'YouTube',
   vimeo: 'Vimeo',
@@ -116,12 +118,26 @@ export async function linkInfo(e) {
       if (j.thumbnail_url) info.thumbs.push(j.thumbnail_url);
     }
   } catch { /* the link still works without these */ }
+  // Instagram shares no picture with web pages; the owner's Cloudflare helper fetches it (see config.js)
+  if (e.type === 'instagram' && IG_COVER_URL) info.thumbs.push(igCoverAddress(e));
   if (e.type === 'youtube') {
     const base = `https://i.ytimg.com/vi/${e.id}`;
     info.thumbs.push(`${base}/maxresdefault.jpg`, `${base}/sddefault.jpg`, `${base}/hqdefault.jpg`);
     info.frames = [1, 2, 3].map((n) => [`${base}/hq${n}.jpg`, `${base}/${n}.jpg`]);
   }
   return info;
+}
+
+export const IG_COVERS_ON = !!IG_COVER_URL;
+export const igCoverAddress = (e) => `${IG_COVER_URL.replace(/\/$/, '')}/?url=${encodeURIComponent(e.url)}`;
+
+/** An existing Instagram item's picture, fetched again through the helper. */
+export async function fetchIgCover(e) {
+  if (!IG_COVER_URL) throw new Error('The Instagram helper isn’t set up yet.');
+  const r = await fetch(igCoverAddress(e), { mode: 'cors' });
+  if (!r.ok) throw new Error((await r.text().catch(() => '')) || `The helper answered ${r.status}`);
+  const c = await toCanvas(await r.blob());
+  return toFile(c, `instagram-${e.id}.webp`);
 }
 
 /** Load a blob into a canvas, trimming the black bars YouTube puts around its stills. */
