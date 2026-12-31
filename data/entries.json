@@ -1315,6 +1315,55 @@
         "funny",
         "funky"
       ]
+    },
+    {
+      "id": "2026-12-31|Taoagou 陶阿狗君",
+      "date": "2026-12-31",
+      "title": "Taoagou 陶阿狗君",
+      "image": "entries/2026-12-31-instagram-dn7ho4ldc7a-x9okv.webp",
+      "embed": {
+        "type": "instagram",
+        "id": "DN7ho4lDC7a",
+        "url": "https://www.instagram.com/reel/DN7ho4lDC7a/",
+        "kind": "reel"
+      },
+      "media": [
+        {
+          "image": "entries/2026-12-31-instagram-detwo8emhiz-hj7qk.webp",
+          "embed": {
+            "type": "instagram",
+            "id": "DetWo8emHIZ",
+            "url": "https://www.instagram.com/reel/DetWo8emHIZ/",
+            "kind": "reel"
+          }
+        },
+        {
+          "image": "entries/2026-12-31-instagram-dcqsq-rp6pz-ga5eo.webp",
+          "embed": {
+            "type": "instagram",
+            "id": "DcQSq-rp6Pz",
+            "url": "https://www.instagram.com/reel/DcQSq-rp6Pz/",
+            "kind": "reel"
+          }
+        },
+        {
+          "image": "entries/2026-12-31-instagram-dyj20kkmmv1-fqqam.webp",
+          "embed": {
+            "type": "instagram",
+            "id": "DYJ20kKMMv1",
+            "url": "https://www.instagram.com/reel/DYJ20kKMMv1/",
+            "kind": "reel"
+          }
+        }
+      ],
+      "author": "Taoagou 陶阿狗君",
+      "authorUrl": "https://www.instagram.com/taoagou/",
+      "note": "Chinese creative short-video creator and lifestyle/fashion influencer. She is widely known for her visually striking short videos that combine seamless transitions, high-difficulty outfit changes, visual effects (VFX), and anime-inspired aesthetics.",
+      "keywords": [
+        "vfx",
+        "fashion",
+        "visual"
+      ]
     }
   ]
 }
