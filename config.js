@@ -23,4 +23,4 @@ export const R2_PUBLIC_URL = 'https://pub-d17162a0f9b842afb541853412f07e91.r2.de
  *  fetches the post's picture for the globe automatically. Leave empty
  *  to paste pictures yourself (Edit → Paste cover picture).
  * ------------------------------------------------------------------ */
-export const IG_COVER_URL = '';   // e.g. 'https://ig-cover.yourname.workers.dev'
+export const IG_COVER_URL = 'https://ig-cover.linsy1005.workers.dev';   // e.g. 'https://ig-cover.yourname.workers.dev'
