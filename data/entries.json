@@ -1364,6 +1364,36 @@
         "fashion",
         "visual"
       ]
+    },
+    {
+      "id": "2027-01-01|Cory Johnson",
+      "date": "2027-01-01",
+      "title": "Cory Johnson",
+      "image": "entries/2027-01-01-img-5030-w0py4.jpeg",
+      "media": [
+        {
+          "image": "entries/2027-01-01-img-5031-xgybp.jpeg"
+        },
+        {
+          "image": "entries/2027-01-01-img-5029-f9i1v.jpeg"
+        },
+        {
+          "image": "entries/2027-01-01-img-5028-i7q42.jpg"
+        },
+        {
+          "image": "entries/2027-01-01-img-5027-u2yh8.jpg"
+        },
+        {
+          "image": "entries/2027-01-01-img-5026-93n2l.jpg"
+        }
+      ],
+      "author": "Cory Johnson",
+      "authorUrl": "https://www.facebook.com/profile.php?id=100026290693980",
+      "note": "He creates fashionable wearing through those inconspicuous trash or useless objects",
+      "keywords": [
+        "second-life",
+        "fashion"
+      ]
     }
   ]
 }
