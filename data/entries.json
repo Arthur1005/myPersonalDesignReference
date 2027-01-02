@@ -1394,6 +1394,36 @@
         "second-life",
         "fashion"
       ]
+    },
+    {
+      "id": "2027-01-02|Craighill",
+      "date": "2027-01-02",
+      "title": "Craighill",
+      "image": "entries/2027-01-02-img-5044-x288s.jpg",
+      "media": [
+        {
+          "image": "entries/2027-01-02-img-5046-93do8.jpg"
+        },
+        {
+          "image": "entries/2027-01-02-img-5045-nq7or.jpg"
+        },
+        {
+          "image": "entries/2027-01-02-img-5043-58dpf.jpg"
+        }
+      ],
+      "author": "Hunter Craighill & Zach Fried",
+      "authorUrl": "https://craighill.co/",
+      "note": "Their principles:\n\n1.\nIntergenerational Object\n\n2. \nFollow the fear & take it seriously\n\n3.\nBringing storytelling into product design",
+      "links": [
+        {
+          "type": "website",
+          "url": "https://craighill.co/"
+        }
+      ],
+      "keywords": [
+        "everydayobject",
+        "material"
+      ]
     }
   ]
 }
